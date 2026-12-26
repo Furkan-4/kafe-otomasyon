@@ -590,3 +590,4 @@ app.listen(PORT, () => {
   console.log(`Demo QR Menu:      http://localhost:${PORT}/menu.html?kafe=1`);
 });
 
+
