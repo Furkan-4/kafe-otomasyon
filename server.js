@@ -582,6 +582,87 @@ app.get('/api/rapor/gunluk', kafeAuthGerekli, (req, res) => {
   );
 });
 
+
+// --- GELISMIS SUPER ADMIN API (UZAKTAN KONTROL) ---
+app.get('/api/admin/ozet', adminAuthGerekli, async (req, res) => {
+  try {
+    const bugun = new Date().toISOString().slice(0, 10);
+    const kr = await pool.query('SELECT id, durum, bitis_tarihi FROM kafeler');
+    const mr = await pool.query('SELECT COUNT(*) AS count FROM masalar');
+    const ur = await pool.query('SELECT COUNT(*) AS count FROM urunler WHERE aktif = 1');
+    const kafeler = kr.rows;
+    const aktifSayi = kafeler.filter(k => k.durum === 'aktif' && k.bitis_tarihi >= bugun).length;
+    const pasifSayi = kafeler.length - aktifSayi;
+    res.json({
+      toplam_kafe: kafeler.length,
+      aktif_kafe: aktifSayi,
+      pasif_kafe: pasifSayi,
+      toplam_masa: Number(mr.rows[0].count || 0),
+      toplam_urun: Number(ur.rows[0].count || 0)
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.put('/api/admin/kafeler/:id/sifre', adminAuthGerekli, async (req, res) => {
+  const { yeni_sifre = '' } = req.body;
+  if (yeni_sifre.trim().length < 4) return res.status(400).json({ error: 'Şifre en az 4 karakter olmalı.' });
+  try {
+    await pool.query(
+      `UPDATE kullanicilar SET sifre_hash = $1 WHERE kafe_id = $2 AND rol = 'kafe'`,
+      [hashSifre(yeni_sifre.trim()), req.params.id]
+    );
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.put('/api/admin/kafeler/:id/masalar', adminAuthGerekli, async (req, res) => {
+  const hedefSayi = Math.min(Math.max(Number(req.body.masa_sayisi) || 20, 1), 200);
+  try {
+    await masalariTamamla(Number(req.params.id), hedefSayi);
+    res.json({ success: true, masa_sayisi: hedefSayi });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/api/admin/kafeler/:id', adminAuthGerekli, async (req, res) => {
+  try {
+    await pool.query('DELETE FROM kafeler WHERE id = $1', [req.params.id]);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/admin/kafeler/:id/ornek-urunler', adminAuthGerekli, async (req, res) => {
+  const kafeId = Number(req.params.id);
+  try {
+    const ornekUrunler = [
+      ['Sıcak İçecekler', 'Türk Kahvesi', 'Geleneksel köz tadında', 65],
+      ['Sıcak İçecekler', 'Latte', 'Yumuşak içimli sütlü espresso', 110],
+      ['Sıcak İçecekler', 'Americano', 'Sade ve yoğun espresso', 95],
+      ['Soğuk İçecekler', 'Iced Latte', 'Buzlu sütlü espresso', 120],
+      ['Soğuk İçecekler', 'Iced Americano', 'Ferahlatıcı buzlu kahve', 105],
+      ['Tatlılar', 'San Sebastian Cheesecake', 'Belçika çikolatası soslu', 185],
+      ['Tatlılar', 'Tiramisu', 'Taze mascarpone kremalı', 165],
+      ['Yiyecekler', 'Karışık Tost', 'Kaşarlı, sucuklu, çıtır', 135]
+    ];
+    for (const [kat, ad, acik, fiyat] of ornekUrunler) {
+      await pool.query(
+        `INSERT INTO urunler (kafe_id, kategori, ad, aciklama, fiyat, resim_url, aktif)
+         VALUES ($1, $2, $3, $4, $5, $6, 1)`,
+        [kafeId, kat, ad, acik, fiyat, VARSAYILAN_RESIMLER[ad] || GENEL_RESIM]
+      );
+    }
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.listen(PORT, () => {
@@ -589,5 +670,6 @@ app.listen(PORT, () => {
   console.log(`Super Admin Panel: http://localhost:${PORT}/admin.html`);
   console.log(`Demo QR Menu:      http://localhost:${PORT}/menu.html?kafe=1`);
 });
+
 
 

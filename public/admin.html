@@ -3,139 +3,343 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Süper Admin — Kafe SaaS Yönetimi</title>
+  <title>SaaS Süper Admin Paneli — Kafe Otomasyon</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
-    body { background: #f4f1ec; color: #1f1a17; }
-    .topbar { background: #1f1612; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
-    .wrap { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
-    .card { background: #fff; border: 1px solid #e5ddd3; border-radius: 16px; padding: 20px; margin-bottom: 20px; }
-    h2 { font-size: 1.15rem; margin-bottom: 14px; color: #1f1612; }
-    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-    input, select { padding: 10px 12px; border: 1px solid #dfd5c8; border-radius: 10px; font-size: 0.9rem; width: 100%; }
-    button { padding: 10px 14px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; }
-    .btn-primary { background: #15803d; color: #fff; }
-    .btn-dark { background: #1f1612; color: #fff; }
-    .btn-warn { background: #fef3c7; color: #b45309; }
-    .btn-ok { background: #dcfce7; color: #15803d; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { text-align: left; padding: 12px 8px; border-bottom: 1px solid #eee6dc; }
-    .badge { padding: 4px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; }
-    .badge.aktif { background: #dcfce7; color: #15803d; }
-    .badge.askida { background: #fee2e2; color: #b91c1c; }
-    @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    .topbar {
+      background: var(--primary); color: #fff; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    .topbar h1 { margin: 0; font-size: 18px; letter-spacing: 0.2px; }
+    .topbar .right { display: flex; gap: 10px; align-items: center; }
+    .container { max-width: 1220px; margin: 24px auto; padding: 0 18px; }
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 22px;
+    }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+    }
+    .stat-card .label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .stat-card .val { font-size: 28px; font-weight: 800; margin-top: 6px; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; margin-bottom: 22px; box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+    }
+    .panel h2 { margin: 0 0 14px; font-size: 16px; }
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end;
+    }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px;
+      background: #fff; color: var(--text);
+    }
+    .btn {
+      border: none; padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px;
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-dark { background: var(--primary); color: #fff; }
+    .btn-ok { background: #dcfce7; color: #166534; }
+    .btn-warn { background: #fef3c7; color: #92400e; }
+    .btn-danger { background: #fee2e2; color: #991b1b; }
+    .btn-light { background: #e2e8f0; color: #0f172a; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); font-size: 14px; }
+    th { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-off { background: #fee2e2; color: #991b1b; }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+      padding: 12px 18px; border-radius: 10px; font-size: 14px; display: none; z-index: 999;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
   </style>
 </head>
 <body>
   <div class="topbar">
-    <strong>🛡️ Süper Admin — Kafe SaaS Paneli</strong>
-    <button class="btn-warn" onclick="cikisYap()">Çıkış Yap</button>
+    <h1>⚡ Kafe SaaS — Süper Admin Yönetim Merkezi</h1>
+    <div class="right">
+      <a href="/login.html" class="btn btn-light" target="_blank">Kasa Girişini Aç</a>
+      <button class="btn btn-danger" onclick="cikisYap()">Çıkış</button>
+    </div>
   </div>
 
-  <div class="wrap">
-    <div class="card">
-      <h2>Yeni Kafe Ekle</h2>
-      <form id="kafeForm" class="grid">
-        <input type="text" id="ad" placeholder="Kafe Adı" required />
-        <input type="email" id="email" placeholder="Giriş E-postası" required />
-        <input type="password" id="sifre" placeholder="Şifre" required />
-        <input type="date" id="bitis" required />
-        <button type="submit" class="btn-primary" style="grid-column: 1 / -1;">Kafeyi Oluştur (12 Masa ile)</button>
+  <div class="container">
+    <div class="stats">
+      <div class="stat-card"><div class="label">Toplam Kafe</div><div class="val" id="sToplam">-</div></div>
+      <div class="stat-card"><div class="label">Aktif Abonelik</div><div class="val" id="sAktif" style="color:var(--ok);">-</div></div>
+      <div class="stat-card"><div class="label">Askıda / Süresi Dolan</div><div class="val" id="sPasif" style="color:var(--danger);">-</div></div>
+      <div class="stat-card"><div class="label">Toplam Masa</div><div class="val" id="sMasa">-</div></div>
+      <div class="stat-card"><div class="label">Aktif Ürün</div><div class="val" id="sUrun">-</div></div>
+    </div>
+
+    <div class="panel">
+      <h2>➕ Yeni Kafe Satışı & Kurulum</h2>
+      <form id="yeniKafeForm" class="form-grid">
+        <div>
+          <label>Kafe Adı</label>
+          <input id="kAd" required placeholder="Örn: Kahve Atölyesi" />
+        </div>
+        <div>
+          <label>Giriş E-Posta</label>
+          <input id="kEmail" type="email" required placeholder="musteri@kafe.com" />
+        </div>
+        <div>
+          <label>Başlangıç Şifresi</label>
+          <input id="kSifre" required placeholder="En az 4 karakter" value="kafe123" />
+        </div>
+        <div>
+          <label>Masa Sayısı</label>
+          <input id="kMasa" type="number" min="1" max="200" value="20" required />
+        </div>
+        <div>
+          <label>Abonelik Süresi</label>
+          <select id="kSure">
+            <option value="1">1 Ay</option>
+            <option value="3">3 Ay</option>
+            <option value="6">6 Ay</option>
+            <option value="12" selected>1 Yıl</option>
+          </select>
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;">
+            Kafeyi Oluştur & Aç
+          </button>
+        </div>
       </form>
+      <div style="margin-top:10px;font-size:13px;color:var(--muted);">
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0;">
+          <input type="checkbox" id="kOrnek" checked style="width:auto;" />
+          Yeni kafeye 8 görselli örnek ürün (Türk Kahvesi, Latte, Cheesecake vb.) otomatik yüklensin
+        </label>
+      </div>
     </div>
 
-    <div class="card">
-      <h2>Kayıtlı Kafeler ve Abonelik Durumları</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Kafe Adı</th>
-            <th>E-posta</th>
-            <th>Durum</th>
-            <th>Bitiş Tarihi</th>
-            <th>QR Menü</th>
-            <th>İşlem</th>
-          </tr>
-        </thead>
-        <tbody id="kafeList"></tbody>
-      </table>
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <h2 style="margin:0;">🏪 Kayıtlı Kafeler (Uzaktan Kontrol)</h2>
+        <button class="btn btn-light" onclick="hepsiniYukle()">↻ Yenile</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Kafe Adı</th>
+              <th>E-Posta</th>
+              <th>Durum</th>
+              <th>Abonelik Bitiş</th>
+              <th>Uzaktan İşlemler</th>
+            </tr>
+          </thead>
+          <tbody id="kafeTablo">
+            <tr><td colspan="6" style="text-align:center;color:var(--muted);">Yükleniyor...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
+
+  <div class="toast" id="toast"></div>
 
   <script>
-    const token = localStorage.getItem('kafe_token');
-    if (!token || localStorage.getItem('kafe_rol') !== 'superadmin') window.location.href = '/login.html';
-
-    async function api(url, opts = {}) {
-      const res = await fetch(url, {
-        ...opts,
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`, ...(opts.headers || {}) }
-      });
-      if (res.status === 401) { cikisYap(); return null; }
-      return res;
-    }
-
-    async function yukle() {
-      const res = await api('/api/admin/kafeler');
-      if (!res) return;
-      const rows = await res.json();
-      document.getElementById('kafeList').innerHTML = rows.map(k => `
-        <tr>
-          <td>#${k.id}</td>
-          <td><strong>${k.ad}</strong></td>
-          <td>${k.email || '-'}</td>
-          <td><span class="badge ${k.durum}">${k.durum.toUpperCase()}</span></td>
-          <td>${k.bitis_tarihi}</td>
-          <td><a href="/menu.html?kafe=${k.id}" target="_blank">Menüyü Aç</a></td>
-          <td>
-            <button class="${k.durum === 'aktif' ? 'btn-warn' : 'btn-ok'}"
-              onclick="durumDegistir(${k.id}, '${k.durum === 'aktif' ? 'askida' : 'aktif'}', '${k.bitis_tarihi}')">
-              ${k.durum === 'aktif' ? 'Askıya Al' : 'Aktif Et'}
-            </button>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    async function durumDegistir(id, yeniDurum, bitis) {
-      await api(`/api/admin/kafeler/${id}`, {
-        method: 'PUT',
-        body: JSON.stringify({ durum: yeniDurum, bitis_tarihi: bitis })
-      });
-      yukle();
-    }
-
-    document.getElementById('kafeForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const res = await api('/api/admin/kafeler', {
-        method: 'POST',
-        body: JSON.stringify({
-          ad: document.getElementById('ad').value,
-          email: document.getElementById('email').value,
-          sifre: document.getElementById('sifre').value,
-          bitis_tarihi: document.getElementById('bitis').value
-        })
-      });
-      if (res && res.ok) {
-        e.target.reset();
-        yukle();
-      } else if (res) {
-        const d = await res.json();
-        alert(d.error || 'Hata');
-      }
-    });
-
-    function cikisYap() {
-      localStorage.clear();
+    const token = localStorage.getItem('token');
+    if (!token) {
       window.location.href = '/login.html';
     }
 
-    // Varsayilan bitis tarihi: 1 ay sonrasi
-    const d = new Date(); d.setMonth(d.getMonth() + 1);
-    document.getElementById('bitis').value = d.toISOString().slice(0, 10);
-    yukle();
+    function mesaj(text) {
+      const t = document.getElementById('toast');
+      t.textContent = text;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 3000);
+    }
+
+    function api(url, opts = {}) {
+      return fetch(url, {
+        ...opts,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token,
+          ...(opts.headers || {})
+        }
+      });
+    }
+
+    function ayEkle(tarihStr, ay) {
+      const d = tarihStr ? new Date(tarihStr + 'T00:00:00') : new Date();
+      if (isNaN(d.getTime()) || d < new Date()) d.setTime(Date.now());
+      d.setMonth(d.getMonth() + ay);
+      return d.toISOString().slice(0, 10);
+    }
+
+    async function ozetYukle() {
+      const r = await api('/api/admin/ozet');
+      if (r.status === 401) { window.location.href = '/login.html'; return; }
+      const d = await r.json();
+      document.getElementById('sToplam').textContent = d.toplam_kafe;
+      document.getElementById('sAktif').textContent = d.aktif_kafe;
+      document.getElementById('sPasif').textContent = d.pasif_kafe;
+      document.getElementById('sMasa').textContent = d.toplam_masa;
+      document.getElementById('sUrun').textContent = d.toplam_urun;
+    }
+
+    async function kafeleriYukle() {
+      const r = await api('/api/admin/kafeler');
+      if (!r.ok) return;
+      const kafeler = await r.json();
+      const bugun = new Date().toISOString().slice(0, 10);
+      const tbody = document.getElementById('kafeTablo');
+
+      if (!kafeler.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Henüz kafe yok.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = kafeler.map(k => {
+        const aktifMi = k.durum === 'aktif' && k.bitis_tarihi >= bugun;
+        const menuLink = `${window.location.origin}/menu.html?kafe=${k.id}`;
+        return `
+          <tr>
+            <td><strong>#${k.id}</strong></td>
+            <td><strong>${k.ad}</strong></td>
+            <td>${k.email || '-'}</td>
+            <td>
+              <span class="badge ${aktifMi ? 'badge-ok' : 'badge-off'}">
+                ${aktifMi ? 'Aktif' : (k.durum !== 'aktif' ? 'Askıda' : 'Süresi Doldu')}
+              </span>
+            </td>
+            <td>${k.bitis_tarihi}</td>
+            <td>
+              <div class="actions">
+                <button class="btn ${k.durum === 'aktif' ? 'btn-warn' : 'btn-ok'}" onclick="durumDegistir(${k.id}, '${k.durum === 'aktif' ? 'pasif' : 'aktif'}', '${k.bitis_tarihi}')">
+                  ${k.durum === 'aktif' ? '⏸ Askıya Al' : '▶ Aktif Et'}
+                </button>
+                <button class="btn btn-light" onclick="sureUzat(${k.id}, '${k.bitis_tarihi}', 1)">+1 Ay</button>
+                <button class="btn btn-light" onclick="sureUzat(${k.id}, '${k.bitis_tarihi}', 12)">+1 Yıl</button>
+                <button class="btn btn-light" onclick="masaGuncelle(${k.id})">🪑 Masa</button>
+                <button class="btn btn-light" onclick="sifreSifirla(${k.id})">🔑 Şifre</button>
+                <button class="btn btn-light" onclick="linkKopyala('${menuLink}')">📋 QR Link</button>
+                <button class="btn btn-danger" onclick="kafeSil(${k.id}, '${k.ad}')">🗑</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function hepsiniYukle() {
+      await Promise.all([ozetYukle(), kafeleriYukle()]);
+    }
+
+    document.getElementById('yeniKafeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ad = document.getElementById('kAd').value.trim();
+      const email = document.getElementById('kEmail').value.trim();
+      const sifre = document.getElementById('kSifre').value.trim();
+      const masa = Number(document.getElementById('kMasa').value) || 20;
+      const sureAy = Number(document.getElementById('kSure').value) || 12;
+      const ornekYukle = document.getElementById('kOrnek').checked;
+      const bitis_tarihi = ayEkle(null, sureAy);
+
+      const r = await api('/api/admin/kafeler', {
+        method: 'POST',
+        body: JSON.stringify({ ad, email, sifre, bitis_tarihi })
+      });
+      const d = await r.json();
+      if (!r.ok) { alert(d.error || 'Hata oluştu'); return; }
+
+      if (masa !== 20) {
+        await api(`/api/admin/kafeler/${d.kafe_id}/masalar`, {
+          method: 'PUT', body: JSON.stringify({ masa_sayisi: masa })
+        });
+      }
+      if (ornekYukle) {
+        await api(`/api/admin/kafeler/${d.kafe_id}/ornek-urunler`, { method: 'POST' });
+      }
+
+      document.getElementById('yeniKafeForm').reset();
+      document.getElementById('kSifre').value = 'kafe123';
+      document.getElementById('kMasa').value = '20';
+      mesaj(`"${ad}" oluşturuldu! E-posta: ${email}`);
+      hepsiniYukle();
+    });
+
+    async function durumDegistir(id, yeniDurum, bitis) {
+      await api(`/api/admin/kafeler/${id}`, {
+        method: 'PUT', body: JSON.stringify({ durum: yeniDurum, bitis_tarihi: bitis })
+      });
+      mesaj(yeniDurum === 'aktif' ? 'Kafe aktif edildi.' : 'Kafe askıya alındı.');
+      hepsiniYukle();
+    }
+
+    async function sureUzat(id, mevcutBitis, ay) {
+      const yeniTarih = ayEkle(mevcutBitis, ay);
+      await api(`/api/admin/kafeler/${id}`, {
+        method: 'PUT', body: JSON.stringify({ durum: 'aktif', bitis_tarihi: yeniTarih })
+      });
+      mesaj(`Abonelik ${yeniTarih} tarihine uzatıldı.`);
+      hepsiniYukle();
+    }
+
+    async function masaGuncelle(id) {
+      const sayi = prompt('Kafenin toplam masa sayısını girin (eksik masalar otomatik eklenir):', '25');
+      if (!sayi || isNaN(Number(sayi))) return;
+      await api(`/api/admin/kafeler/${id}/masalar`, {
+        method: 'PUT', body: JSON.stringify({ masa_sayisi: Number(sayi) })
+      });
+      mesaj(`Masa sayısı ${sayi} olarak tamamlandı.`);
+      hepsiniYukle();
+    }
+
+    async function sifreSifirla(id) {
+      const yeni = prompt('Kafe için yeni giriş şifresi girin:');
+      if (!yeni || yeni.trim().length < 4) return;
+      const r = await api(`/api/admin/kafeler/${id}/sifre`, {
+        method: 'PUT', body: JSON.stringify({ yeni_sifre: yeni.trim() })
+      });
+      if (r.ok) mesaj('Şifre güncellendi.');
+      else alert('Şifre güncellenemedi.');
+    }
+
+    async function linkKopyala(link) {
+      await navigator.clipboard.writeText(link);
+      mesaj('QR Menü linki kopyalandı!');
+    }
+
+    async function kafeSil(id, ad) {
+      if (!confirm(`"${ad}" kafesini ve TÜM verilerini silmek istediğine emin misin?`)) return;
+      await api(`/api/admin/kafeler/${id}`, { method: 'DELETE' });
+      mesaj('Kafe silindi.');
+      hepsiniYukle();
+    }
+
+    function cikisYap() {
+      localStorage.removeItem('token');
+      window.location.href = '/login.html';
+    }
+
+    hepsiniYukle();
   </script>
 </body>
 </html>
