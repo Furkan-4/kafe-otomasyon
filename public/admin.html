@@ -1,0 +1,141 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Süper Admin — Kafe SaaS Yönetimi</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
+    body { background: #f4f1ec; color: #1f1a17; }
+    .topbar { background: #1f1612; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .wrap { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
+    .card { background: #fff; border: 1px solid #e5ddd3; border-radius: 16px; padding: 20px; margin-bottom: 20px; }
+    h2 { font-size: 1.15rem; margin-bottom: 14px; color: #1f1612; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    input, select { padding: 10px 12px; border: 1px solid #dfd5c8; border-radius: 10px; font-size: 0.9rem; width: 100%; }
+    button { padding: 10px 14px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: #15803d; color: #fff; }
+    .btn-dark { background: #1f1612; color: #fff; }
+    .btn-warn { background: #fef3c7; color: #b45309; }
+    .btn-ok { background: #dcfce7; color: #15803d; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 12px 8px; border-bottom: 1px solid #eee6dc; }
+    .badge { padding: 4px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; }
+    .badge.aktif { background: #dcfce7; color: #15803d; }
+    .badge.askida { background: #fee2e2; color: #b91c1c; }
+    @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <strong>🛡️ Süper Admin — Kafe SaaS Paneli</strong>
+    <button class="btn-warn" onclick="cikisYap()">Çıkış Yap</button>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <h2>Yeni Kafe Ekle</h2>
+      <form id="kafeForm" class="grid">
+        <input type="text" id="ad" placeholder="Kafe Adı" required />
+        <input type="email" id="email" placeholder="Giriş E-postası" required />
+        <input type="password" id="sifre" placeholder="Şifre" required />
+        <input type="date" id="bitis" required />
+        <button type="submit" class="btn-primary" style="grid-column: 1 / -1;">Kafeyi Oluştur (12 Masa ile)</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Kayıtlı Kafeler ve Abonelik Durumları</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Kafe Adı</th>
+            <th>E-posta</th>
+            <th>Durum</th>
+            <th>Bitiş Tarihi</th>
+            <th>QR Menü</th>
+            <th>İşlem</th>
+          </tr>
+        </thead>
+        <tbody id="kafeList"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('kafe_token');
+    if (!token || localStorage.getItem('kafe_rol') !== 'superadmin') window.location.href = '/login.html';
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, {
+        ...opts,
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`, ...(opts.headers || {}) }
+      });
+      if (res.status === 401) { cikisYap(); return null; }
+      return res;
+    }
+
+    async function yukle() {
+      const res = await api('/api/admin/kafeler');
+      if (!res) return;
+      const rows = await res.json();
+      document.getElementById('kafeList').innerHTML = rows.map(k => `
+        <tr>
+          <td>#${k.id}</td>
+          <td><strong>${k.ad}</strong></td>
+          <td>${k.email || '-'}</td>
+          <td><span class="badge ${k.durum}">${k.durum.toUpperCase()}</span></td>
+          <td>${k.bitis_tarihi}</td>
+          <td><a href="/menu.html?kafe=${k.id}" target="_blank">Menüyü Aç</a></td>
+          <td>
+            <button class="${k.durum === 'aktif' ? 'btn-warn' : 'btn-ok'}"
+              onclick="durumDegistir(${k.id}, '${k.durum === 'aktif' ? 'askida' : 'aktif'}', '${k.bitis_tarihi}')">
+              ${k.durum === 'aktif' ? 'Askıya Al' : 'Aktif Et'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function durumDegistir(id, yeniDurum, bitis) {
+      await api(`/api/admin/kafeler/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ durum: yeniDurum, bitis_tarihi: bitis })
+      });
+      yukle();
+    }
+
+    document.getElementById('kafeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await api('/api/admin/kafeler', {
+        method: 'POST',
+        body: JSON.stringify({
+          ad: document.getElementById('ad').value,
+          email: document.getElementById('email').value,
+          sifre: document.getElementById('sifre').value,
+          bitis_tarihi: document.getElementById('bitis').value
+        })
+      });
+      if (res && res.ok) {
+        e.target.reset();
+        yukle();
+      } else if (res) {
+        const d = await res.json();
+        alert(d.error || 'Hata');
+      }
+    });
+
+    function cikisYap() {
+      localStorage.clear();
+      window.location.href = '/login.html';
+    }
+
+    // Varsayilan bitis tarihi: 1 ay sonrasi
+    const d = new Date(); d.setMonth(d.getMonth() + 1);
+    document.getElementById('bitis').value = d.toISOString().slice(0, 10);
+    yukle();
+  </script>
+</body>
+</html>

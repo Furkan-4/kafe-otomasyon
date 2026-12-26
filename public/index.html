@@ -1,0 +1,137 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kafe Kasa Otomasyonu</title>
+  <link rel="stylesheet" href="styles.css?v=4" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">☕</div>
+      <span>Kafe Kasa Otomasyonu</span>
+    </div>
+    <div class="top-actions">
+      <button id="urunYonetimBtn" class="btn-outline">Ürün Yönetimi</button>
+      <a href="/menu.html" target="_blank" class="btn-outline">QR Menüyü Gör</a>
+      <button id="raporBtn" class="btn-outline">Gün Sonu Raporu</button>
+    </div>
+  </header>
+
+  <main class="pos-layout">
+    <section class="panel masalar-panel">
+      <h2>Masalar</h2>
+      <div id="masalarGrid" class="masalar-grid"></div>
+    </section>
+
+    <section class="panel urunler-panel">
+      <div class="panel-header">
+        <h2>Menü & Ürünler</h2>
+        <div id="kategoriBar" class="kategori-bar"></div>
+      </div>
+      <div id="urunlerGrid" class="urunler-grid"></div>
+    </section>
+
+    <section class="panel adisyon-panel">
+      <div class="adisyon-ust">
+        <h2 id="seciliMasaBaslik">Masa Seçiniz</h2>
+        <button id="tasiBtn" class="btn-mini hidden">Taşı / Birleştir</button>
+      </div>
+      <div id="adisyonListesi" class="adisyon-listesi">
+        <p class="bos-metin">Sipariş girmek için soldan bir masa seçin.</p>
+      </div>
+      <div class="adisyon-alt">
+        <div id="iskontoKutu" class="iskonto-kutu hidden">
+          <select id="iskontoTip">
+            <option value="tutar">₺ İndirim</option>
+            <option value="yuzde">% İndirim</option>
+          </select>
+          <input type="number" id="iskontoDeger" min="0" step="0.5" placeholder="0" />
+          <button id="iskontoUygulaBtn" class="btn-mini" style="flex:1;">Uygula</button>
+        </div>
+
+        <div id="ozetAlani" class="hidden">
+          <div class="ozet-satir"><span>Ara Toplam</span><span id="araToplamTutar">0.00 ₺</span></div>
+          <div class="ozet-satir indirim"><span>İskonto</span><span id="iskontoGoster">-0.00 ₺</span></div>
+        </div>
+
+        <div class="toplam-satir">
+          <span>Toplam</span>
+          <strong id="toplamTutar">0.00 ₺</strong>
+        </div>
+        <div class="odeme-butonlari">
+          <button id="nakitBtn" class="btn-pay btn-nakit" disabled>Nakit</button>
+          <button id="kartBtn" class="btn-pay btn-kart" disabled>Kart</button>
+          <button id="parcaliBtn" class="btn-pay btn-parcali" disabled>Parçalı</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Parçalı Ödeme Modal -->
+  <div id="parcaliModal" class="modal hidden">
+    <div class="modal-content">
+      <h3>Bölünmüş / Parçalı Ödeme</h3>
+      <p style="font-size:0.9rem;color:#72665e;margin:8px 0 12px;">
+        Ödenecek Toplam: <strong id="parcaliToplamYazi">0.00 ₺</strong>
+      </p>
+      <label style="font-size:0.84rem;font-weight:600;">Nakit Tutar (₺)</label>
+      <input type="number" step="0.01" min="0" id="parcaliNakitInput" class="form-input" />
+      <label style="font-size:0.84rem;font-weight:600;">Kart Tutar (₺)</label>
+      <input type="number" step="0.01" min="0" id="parcaliKartInput" class="form-input" />
+      <div class="modal-actions">
+        <button id="parcaliOnayBtn" class="btn-pay btn-nakit">Kapat</button>
+        <button id="parcaliKapatBtn" class="btn-outline btn-dark">İptal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gün Sonu Rapor Modal -->
+  <div id="raporModal" class="modal hidden">
+    <div class="modal-content">
+      <h3>Gün Sonu Ciro Raporu</h3>
+      <div id="raporIcerik" style="margin-top:12px;line-height:1.9;"></div>
+      <button id="raporKapatBtn" class="btn-outline btn-dark" style="width:100%;margin-top:14px;">Kapat</button>
+    </div>
+  </div>
+
+  <!-- Masa Taşıma Modal -->
+  <div id="tasiModal" class="modal hidden">
+    <div class="modal-content">
+      <h3>Masa Taşı / Birleştir</h3>
+      <p id="tasiBilgi" style="font-size:0.88rem;color:#72665e;margin:8px 0 12px;"></p>
+      <select id="hedefMasaSelect" class="form-input"></select>
+      <div class="modal-actions">
+        <button id="tasiOnayBtn" class="btn-pay btn-kart">Aktar</button>
+        <button id="tasiKapatBtn" class="btn-outline btn-dark">İptal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ürün Yönetimi Modal -->
+  <div id="urunModal" class="modal hidden">
+    <div class="modal-content modal-lg">
+      <div class="modal-head">
+        <h3>Ürün & Fiyat Yönetimi</h3>
+        <button id="urunKapatBtn" class="btn-outline btn-dark">Kapat</button>
+      </div>
+      <form id="urunForm" class="urun-form">
+        <input type="hidden" id="editUrunId" />
+        <input type="text" id="urunKategori" class="form-input" placeholder="Kategori (örn. Sıcak Kahveler)" required />
+        <input type="text" id="urunAd" class="form-input" placeholder="Ürün Adı" required />
+        <input type="text" id="urunAciklama" class="form-input" placeholder="Açıklama (isteğe bağlı)" />
+        <input type="number" step="0.01" id="urunFiyat" class="form-input" placeholder="Fiyat (₺)" required />
+        <input type="text" id="urunResim" class="form-input" style="grid-column: span 2;" placeholder="Resim URL" />
+        <div class="form-actions">
+          <button type="submit" class="btn-pay btn-nakit" id="urunKaydetBtn">Kaydet</button>
+          <button type="button" class="btn-outline btn-dark hidden" id="urunIptalEditBtn">Yeni Ekle Modu</button>
+        </div>
+      </form>
+      <div id="yonetimUrunListesi" class="yonetim-liste"></div>
+    </div>
+  </div>
+
+  <script src="app.js?v=4"></script>
+</body>
+</html>

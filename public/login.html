@@ -1,0 +1,73 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giriş — Kafe Otomasyonu</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
+    body {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px;
+      background: linear-gradient(135deg, rgba(24,16,12,0.82), rgba(40,26,18,0.88)),
+                  url('https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;
+    }
+    .card { background: #fff; padding: 32px; border-radius: 20px; width: 100%; max-width: 400px; box-shadow: 0 20px 50px rgba(0,0,0,0.35); }
+    h1 { font-size: 1.5rem; color: #1f1612; margin-bottom: 6px; text-align: center; }
+    p.sub { font-size: 0.9rem; color: #72665e; text-align: center; margin-bottom: 22px; }
+    label { font-size: 0.85rem; font-weight: 600; color: #3a2b22; display: block; margin-bottom: 5px; }
+    input { width: 100%; padding: 12px 14px; border: 1px solid #dfd5c8; border-radius: 10px; font-size: 0.95rem; margin-bottom: 14px; outline: none; }
+    input:focus { border-color: #8c5228; }
+    button { width: 100%; padding: 13px; border: none; border-radius: 10px; background: #1f1612; color: #fff; font-weight: 700; font-size: 0.96rem; cursor: pointer; }
+    button:hover { background: #36261e; }
+    .err { background: #fee2e2; color: #b91c1c; padding: 10px 12px; border-radius: 8px; font-size: 0.86rem; margin-bottom: 14px; display: none; }
+    .demo-box { margin-top: 18px; padding-top: 14px; border-top: 1px dashed #e5ddd3; font-size: 0.8rem; color: #72665e; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>☕ Kafe Otomasyonu</h1>
+    <p class="sub">Kasa veya Süper Admin hesabınızla giriş yapın</p>
+    <div id="errBox" class="err"></div>
+    <form id="loginForm">
+      <label>E-posta</label>
+      <input type="email" id="email" placeholder="demo@kafe.com" required />
+      <label>Şifre</label>
+      <input type="password" id="sifre" placeholder="••••••" required />
+      <button type="submit">Giriş Yap</button>
+    </form>
+    <div class="demo-box">
+      <strong>Demo Kafe:</strong> demo@kafe.com / kafe123<br />
+      <strong>Süper Admin:</strong> admin@sistem.com / admin123
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('errBox');
+      errBox.style.display = 'none';
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('email').value,
+          sifre: document.getElementById('sifre').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        errBox.textContent = data.error || 'Giriş yapılamadı.';
+        errBox.style.display = 'block';
+        return;
+      }
+      localStorage.setItem('kafe_token', data.token);
+      localStorage.setItem('kafe_rol', data.rol);
+      localStorage.setItem('kafe_id', data.kafe_id || '');
+      localStorage.setItem('kafe_adi', data.kafe_adi || data.ad || '');
+      if (data.rol === 'superadmin') window.location.href = '/admin.html';
+      else window.location.href = '/index.html';
+    });
+  </script>
+</body>
+</html>

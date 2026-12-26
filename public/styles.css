@@ -1,0 +1,134 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #efeae3;
+  --surface: #ffffff;
+  --surface-soft: #faf7f3;
+  --espresso: #1f1612;
+  --coffee: #8c5228;
+  --text: #1f1a17;
+  --muted: #72665e;
+  --border: #e5ddd3;
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #b91c1c;
+  --danger-bg: #fee2e2;
+  --info: #1d4ed8;
+  --info-bg: #dbeafe;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
+body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+.topbar {
+  background: linear-gradient(90deg, rgba(24,16,12,0.96), rgba(50,33,24,0.94));
+  color: #fff; padding: 12px 22px; display: flex; justify-content: space-between; align-items: center;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.18); z-index: 10;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-size: 1.15rem; font-weight: 800; }
+.brand-badge { background: #8c5228; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 1.2rem; }
+.top-actions { display: flex; gap: 8px; }
+.btn-outline {
+  background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+  padding: 8px 14px; border-radius: 10px; cursor: pointer; text-decoration: none; font-size: 0.88rem; font-weight: 600;
+}
+.btn-outline:hover { background: rgba(255,255,255,0.2); }
+.btn-dark { background: var(--surface-soft); color: var(--text); border-color: var(--border); }
+
+.pos-layout { flex: 1; display: grid; grid-template-columns: 270px 1fr 370px; gap: 16px; padding: 16px; overflow: hidden; }
+.panel {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px; box-shadow: 0 8px 24px rgba(31,22,18,0.06); display: flex; flex-direction: column; overflow: hidden;
+}
+.panel h2 { font-size: 1.02rem; font-weight: 800; color: var(--espresso); margin-bottom: 12px; }
+
+.masalar-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; overflow-y: auto; padding-right: 4px; }
+.masa-kart {
+  border: 1.5px solid var(--border); border-radius: 12px; padding: 16px 10px; text-align: center;
+  cursor: pointer; background: var(--surface-soft); transition: 0.15s;
+}
+.masa-kart.dolu { background: #fef3c7; border-color: #f59e0b; }
+.masa-kart.secili { border-color: var(--coffee); box-shadow: 0 0 0 3px rgba(140,82,40,0.22); }
+.masa-ad { font-weight: 700; font-size: 0.96rem; color: var(--espresso); }
+.masa-tutar { font-size: 0.85rem; font-weight: 700; color: var(--muted); margin-top: 4px; }
+.masa-kart.dolu .masa-tutar { color: var(--warning); }
+
+.kategori-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+.kat-chip {
+  padding: 8px 14px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface-soft);
+  cursor: pointer; white-space: nowrap; font-size: 0.85rem; font-weight: 600;
+}
+.kat-chip.active { background: var(--espresso); color: #fff; border-color: var(--espresso); }
+
+/* Gorselli Urun Kartlari */
+.urunler-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px; overflow-y: auto; padding-right: 4px; }
+.urun-kart {
+  border: 1px solid var(--border); border-radius: 14px; overflow: hidden; cursor: pointer;
+  background: #fff; transition: all 0.18s ease; display: flex; flex-direction: column;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+}
+.urun-kart:hover { transform: translateY(-3px); border-color: var(--coffee); box-shadow: 0 10px 22px rgba(140,82,40,0.16); }
+.urun-img-wrap { width: 100%; height: 118px; overflow: hidden; background: #ede6dc; position: relative; }
+.urun-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.25s ease; }
+.urun-kart:hover .urun-img-wrap img { transform: scale(1.06); }
+.urun-body { padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; flex: 1; }
+.urun-ad { font-weight: 700; font-size: 0.94rem; color: var(--espresso); line-height: 1.25; }
+.urun-fiyat { color: var(--coffee); font-weight: 800; font-size: 0.98rem; margin-top: 6px; }
+
+/* Adisyon */
+.adisyon-ust { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.adisyon-ust h2 { margin-bottom: 0; }
+.btn-mini { background: var(--info-bg); color: var(--info); border: none; padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+.adisyon-listesi { flex: 1; overflow-y: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 8px 0; }
+.bos-metin { color: var(--muted); font-size: 0.9rem; text-align: center; margin-top: 32px; }
+.adisyon-satir { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 9px 4px; border-bottom: 1px dashed var(--border); font-size: 0.9rem; }
+.kalem-ad { flex: 1; font-weight: 600; }
+.kalem-kontrol { display: flex; align-items: center; gap: 5px; }
+.qty-btn { width: 25px; height: 25px; border: 1px solid var(--border); background: var(--surface-soft); border-radius: 7px; cursor: pointer; font-weight: 700; }
+.del-btn { width: 25px; height: 25px; border: none; background: var(--danger-bg); color: var(--danger); border-radius: 7px; cursor: pointer; font-weight: 700; }
+.kalem-fiyat { min-width: 70px; text-align: right; font-weight: 700; }
+
+.adisyon-alt { padding-top: 12px; }
+.toplam-satir { display: flex; justify-content: space-between; align-items: center; font-size: 1rem; color: var(--muted); margin-bottom: 10px; }
+.toplam-satir strong { font-size: 1.5rem; font-weight: 800; color: var(--espresso); }
+.odeme-butonlari { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btn-pay { border: none; padding: 13px; border-radius: 10px; color: #fff; font-weight: 700; cursor: pointer; font-size: 0.94rem; }
+.btn-pay:disabled { opacity: 0.35; cursor: not-allowed; }
+.btn-nakit { background: var(--success); }
+.btn-kart { background: var(--espresso); }
+
+/* Modals */
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+.hidden { display: none; }
+.modal-content { background: #fff; padding: 22px; border-radius: 16px; width: 360px; max-height: 90vh; overflow-y: auto; }
+.modal-lg { width: 720px; }
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.form-input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.9rem; margin-bottom: 8px; background: var(--surface-soft); }
+.modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.urun-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.form-actions { grid-column: span 2; display: flex; gap: 8px; }
+.yonetim-liste { max-height: 320px; overflow-y: auto; }
+.yonetim-satir { display: flex; justify-content: space-between; align-items: center; padding: 8px 6px; border-bottom: 1px solid var(--border); font-size: 0.9rem; gap: 8px; }
+.yonetim-satir.pasif { opacity: 0.45; }
+.yonetim-butonlar { display: flex; gap: 6px; }
+
+/* Ikram & Iskonto & Parcali Odeme */
+.ikram-btn {
+  border: 1px solid #d1d5db; background: #fff; color: #15803d;
+  border-radius: 6px; padding: 2px 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+}
+.ikram-btn.aktif { background: #dcfce7; border-color: #16a34a; color: #15803d; }
+.kalem-ikram .kalem-ad { text-decoration: line-through; color: #6b7280; }
+.iskonto-kutu {
+  display: flex; gap: 6px; align-items: center; margin-bottom: 10px;
+  padding: 8px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px;
+}
+.iskonto-kutu select, .iskonto-kutu input {
+  padding: 6px 8px; border: 1px solid var(--border); border-radius: 7px; font-size: 0.84rem; background: #fff;
+}
+.iskonto-kutu input { width: 76px; }
+.ozet-satir { display: flex; justify-content: space-between; font-size: 0.86rem; color: var(--muted); margin-bottom: 4px; }
+.ozet-satir.indirim { color: var(--danger); font-weight: 600; }
+.odeme-butonlari { grid-template-columns: 1fr 1fr 1fr !important; }
+.btn-parcali { background: #8c5228; }
