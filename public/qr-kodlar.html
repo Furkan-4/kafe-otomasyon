@@ -1,0 +1,93 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masa QR Kodları - Yazdır</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f3f4f6; color: #111827; padding: 20px; }
+    .toolbar {
+      max-width: 1100px; margin: 0 auto 20px; background: #fff; padding: 14px 18px;
+      border-radius: 12px; display: flex; flex-wrap: wrap; gap: 12px;
+      align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .toolbar h2 { margin: 0; font-size: 18px; }
+    .btn {
+      border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer;
+      font-weight: 600; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: #111827; color: #fff; }
+    .btn-secondary { background: #e5e7eb; color: #111827; }
+    .grid {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px;
+    }
+    .qr-card {
+      background: #fff; border: 2px solid #e5e7eb; border-radius: 14px;
+      padding: 18px 14px; text-align: center; page-break-inside: avoid;
+    }
+    .qr-card .kafe-ad { font-size: 13px; color: #6b7280; font-weight: 600; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .qr-card .masa-ad { font-size: 20px; font-weight: 800; margin-bottom: 12px; color: #111827; }
+    .qr-card img { width: 160px; height: 160px; display: block; margin: 0 auto 10px; border-radius: 8px; }
+    .qr-card .alt { font-size: 12px; color: #4b5563; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar { display: none !important; }
+      .grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .qr-card { border: 1.5px solid #111827; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div>
+      <h2 id="baslik">Masa QR Kodları</h2>
+      <div style="font-size:13px;color:#6b7280;">A4 kağıda veya yapışkanlı etikete doğrudan yazdırabilirsiniz.</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a href="/index.html" class="btn btn-secondary">← Kasa Paneline Dön</a>
+      <button onclick="window.print()" class="btn btn-primary">🖨️ Yazdır / PDF Kaydet</button>
+    </div>
+  </div>
+
+  <div class="grid" id="qrGrid">Yükleniyor...</div>
+
+  <script>
+    const token = localStorage.getItem('token');
+    const kafeAdi = localStorage.getItem('kafe_adi') || 'Kafe';
+    const kafeId = localStorage.getItem('kafe_id') || '1';
+    document.getElementById('baslik').textContent = kafeAdi + ' — Masa QR Kodları';
+
+    async function yukle() {
+      const grid = document.getElementById('qrGrid');
+      if (!token) {
+        grid.innerHTML = '<p>Önce <a href="/login.html">giriş yapın</a>.</p>';
+        return;
+      }
+      try {
+        const res = await fetch('/api/masalar', { headers: { 'Authorization': 'Bearer ' + token } });
+        if (!res.ok) throw new Error('Masalar alınamadı');
+        const masalar = await res.json();
+        const origin = window.location.origin;
+
+        grid.innerHTML = masalar.map(m => {
+          const menuUrl = `${origin}/menu.html?kafe=${kafeId}&masa=${encodeURIComponent(m.masa_no)}`;
+          const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(menuUrl)}`;
+          return `
+            <div class="qr-card">
+              <div class="kafe-ad">${kafeAdi}</div>
+              <div class="masa-ad">${m.masa_no}</div>
+              <img src="${qrSrc}" alt="${m.masa_no} QR" />
+              <div class="alt">Menüyü görmek için kameranızı okutun</div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        grid.innerHTML = '<p>Hata: ' + err.message + '</p>';
+      }
+    }
+    yukle();
+  </script>
+</body>
+</html>

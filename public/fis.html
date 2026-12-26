@@ -1,0 +1,72 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Adisyon Fişi</title>
+  <style>
+    body { font-family: 'Courier New', monospace; width: 290px; margin: 10px auto; color: #000; font-size: 13px; }
+    h2, p { text-align: center; margin: 4px 0; }
+    hr { border: none; border-top: 1px dashed #000; margin: 8px 0; }
+    table { width: 100%; border-collapse: collapse; }
+    td { padding: 3px 0; vertical-align: top; }
+    .sag { text-align: right; white-space: nowrap; }
+    .toplam { font-weight: bold; font-size: 15px; }
+    .btn-area { text-align: center; margin-top: 16px; }
+    .btn-area button { padding: 8px 16px; font-size: 14px; cursor: pointer; }
+    @media print { .btn-area { display: none; } body { margin: 0; } }
+  </style>
+</head>
+<body>
+  <h2 id="kafeAd">KAFE</h2>
+  <p id="masaBilgi"></p>
+  <p id="tarihBilgi"></p>
+  <hr />
+  <table id="kalemler"></table>
+  <hr />
+  <table>
+    <tr><td>Ara Toplam</td><td class="sag" id="araToplam">0 ₺</td></tr>
+    <tr id="iskontoRow" style="display:none;"><td>İskonto</td><td class="sag" id="iskontoTutar">0 ₺</td></tr>
+    <tr class="toplam"><td>TOPLAM</td><td class="sag" id="genelToplam">0 ₺</td></tr>
+  </table>
+  <hr />
+  <p>Afiyet Olsun!</p>
+  <div class="btn-area">
+    <button onclick="window.print()">🖨️ Yazdır</button>
+    <button onclick="window.close()">Kapat</button>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const masaId = params.get('masa_id');
+    const masaNo = params.get('masa_no') || ('Masa ' + masaId);
+    const token = localStorage.getItem('token');
+    document.getElementById('kafeAd').textContent = (localStorage.getItem('kafe_adi') || 'KAFE').toUpperCase();
+    document.getElementById('masaBilgi').textContent = masaNo + ' — Adisyon';
+    document.getElementById('tarihBilgi').textContent = new Date().toLocaleString('tr-TR');
+
+    async function yukle() {
+      if (!token || !masaId) return;
+      const res = await fetch('/api/masalar/' + masaId + '/siparis', {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      const data = await res.json();
+      const tbl = document.getElementById('kalemler');
+      if (!data.siparis) {
+        tbl.innerHTML = '<tr><td colspan="2" style="text-align:center;">Açık sipariş yok</td></tr>';
+        return;
+      }
+      tbl.innerHTML = data.kalemler.map(k => {
+        const tutar = k.ikram ? 'İKRAM' : ((k.adet * k.birim_fiyat).toFixed(2) + ' ₺');
+        return `<tr><td>${k.adet}x ${k.urun_adi}${k.not_metni ? '<br><small>Not: ' + k.not_metni + '</small>' : ''}</td><td class="sag">${tutar}</td></tr>`;
+      }).join('');
+      document.getElementById('araToplam').textContent = Number(data.siparis.ara_toplam).toFixed(2) + ' ₺';
+      if (Number(data.siparis.iskonto_tutari) > 0) {
+        document.getElementById('iskontoRow').style.display = 'table-row';
+        document.getElementById('iskontoTutar').textContent = '-' + Number(data.siparis.iskonto_tutari).toFixed(2) + ' ₺';
+      }
+      document.getElementById('genelToplam').textContent = Number(data.siparis.toplam_tutar).toFixed(2) + ' ₺';
+    }
+    yukle();
+  </script>
+</body>
+</html>
