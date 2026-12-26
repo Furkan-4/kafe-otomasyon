@@ -132,3 +132,15 @@ body { background: var(--bg); color: var(--text); height: 100vh; display: flex; 
 .ozet-satir.indirim { color: var(--danger); font-weight: 600; }
 .odeme-butonlari { grid-template-columns: 1fr 1fr 1fr !important; }
 .btn-parcali { background: #8c5228; }
+
+.urun-card img,
+.urun-img,
+.menu-card img {
+  width: 100% !important;
+  height: 155px !important;
+  min-height: 155px !important;
+  object-fit: cover !important;
+  display: block !important;
+  background: #f3f4f6;
+  border-radius: 10px !important;
+}

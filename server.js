@@ -589,3 +589,4 @@ app.listen(PORT, () => {
   console.log(`Super Admin Panel: http://localhost:${PORT}/admin.html`);
   console.log(`Demo QR Menu:      http://localhost:${PORT}/menu.html?kafe=1`);
 });
+
