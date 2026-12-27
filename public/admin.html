@@ -3,75 +3,138 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SaaS Süper Admin Paneli — Kafe Otomasyon</title>
+  <title>Süper Admin Paneli — Kafe Otomasyon</title>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #0f172a;
-      --accent: #2563eb;
-      --ok: #16a34a;
-      --warn: #d97706;
-      --danger: #dc2626;
+      --bg: #f3f1ee;
+      --surface: #ffffff;
+      --topbar: #1c1917;
+      --text: #1c1917;
+      --muted: #78716c;
+      --border: #e7e5e4;
+      --accent: #b45309;
+      --blue: #1d4ed8;
+      --danger: #b91c1c;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --off-bg: #fef2f2;
+      --off-text: #991b1b;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
     .topbar {
-      background: var(--primary); color: #fff; padding: 14px 24px;
+      background: var(--topbar); color: #fafaf9; padding: 14px 24px;
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
     }
-    .topbar h1 { margin: 0; font-size: 18px; letter-spacing: 0.2px; }
-    .topbar .right { display: flex; gap: 10px; align-items: center; }
-    .container { max-width: 1220px; margin: 24px auto; padding: 0 18px; }
+    .topbar h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0.2px; }
+    .topbar .right { display: flex; gap: 8px; align-items: center; }
+
+    .container { max-width: 1280px; margin: 22px auto; padding: 0 18px; }
+
     .stats {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 22px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px; margin-bottom: 20px;
     }
     .stat-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 18px; box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px 20px; box-shadow: 0 3px 10px rgba(28,25,23,0.04);
     }
-    .stat-card .label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .stat-card .label {
+      font-size: 11.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
+    }
     .stat-card .val { font-size: 28px; font-weight: 800; margin-top: 6px; }
+
     .panel {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 20px; margin-bottom: 22px; box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; margin-bottom: 20px; box-shadow: 0 3px 12px rgba(28,25,23,0.04);
     }
-    .panel h2 { margin: 0 0 14px; font-size: 16px; }
+    .panel-top {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+    }
+    .panel h2 { margin: 0; font-size: 16.5px; font-weight: 800; }
+
     .form-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px; align-items: end;
     }
-    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
     input, select {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px;
-      background: #fff; color: var(--text);
+      width: 100%; padding: 10px 12px; border: 1px solid #d6d3d1; border-radius: 9px;
+      font-size: 14px; background: #fff; color: var(--text); outline: none;
     }
+    input:focus, select:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 3px rgba(180,83,9,0.12);
+    }
+
     .btn {
-      border: none; padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px;
-      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      border: none; padding: 9px 13px; border-radius: 9px; cursor: pointer;
+      font-weight: 600; font-size: 13px; display: inline-flex; align-items: center;
+      justify-content: center; gap: 5px; text-decoration: none; transition: all 0.14s ease;
     }
+    .btn:hover { filter: brightness(0.95); }
     .btn-primary { background: var(--accent); color: #fff; }
-    .btn-dark { background: var(--primary); color: #fff; }
-    .btn-ok { background: #dcfce7; color: #166534; }
-    .btn-warn { background: #fef3c7; color: #92400e; }
-    .btn-danger { background: #fee2e2; color: #991b1b; }
-    .btn-light { background: #e2e8f0; color: #0f172a; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 760px; }
-    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); font-size: 14px; }
-    th { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
-    .badge {
-      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-dark { background: #44403c; color: #fff; }
+    .btn-warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .btn-ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-light { background: #f5f5f4; color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 7px 10px; font-size: 12.5px; border-radius: 8px; }
+
+    /* KAFE KARTLARI GRID */
+    .kafe-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 16px;
     }
-    .badge-ok { background: #dcfce7; color: #166534; }
-    .badge-off { background: #fee2e2; color: #991b1b; }
-    .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .kafe-card {
+      background: #fafaf9;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .kafe-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(28,25,23,0.08);
+      background: #fff;
+    }
+    .kafe-head {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .kafe-id {
+      font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase;
+    }
+    .kafe-ad {
+      font-size: 18px; font-weight: 800; color: var(--text); margin-top: 2px;
+    }
+    .kafe-meta {
+      font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 4px;
+      padding: 10px 12px; background: #fff; border: 1px solid var(--border); border-radius: 10px;
+    }
+    .badge {
+      display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid #a7f3d0; }
+    .badge-off { background: var(--off-bg); color: var(--off-text); border: 1px solid #fecaca; }
+
+    .kafe-main-actions {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .kafe-sub-actions {
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+
     .toast {
-      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+      position: fixed; bottom: 20px; right: 20px; background: var(--topbar); color: #fff;
       padding: 12px 18px; border-radius: 10px; font-size: 14px; display: none; z-index: 999;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.22);
     }
   </style>
 </head>
@@ -79,7 +142,7 @@
   <div class="topbar">
     <h1>⚡ Kafe SaaS — Süper Admin Yönetim Merkezi</h1>
     <div class="right">
-      <a href="/login.html" class="btn btn-light" target="_blank">Kasa Girişini Aç</a>
+      <a href="/login.html" class="btn btn-light" target="_blank">Kasa Girişi</a>
       <button class="btn btn-danger" onclick="cikisYap()">Çıkış</button>
     </div>
   </div>
@@ -87,14 +150,14 @@
   <div class="container">
     <div class="stats">
       <div class="stat-card"><div class="label">Toplam Kafe</div><div class="val" id="sToplam">-</div></div>
-      <div class="stat-card"><div class="label">Aktif Abonelik</div><div class="val" id="sAktif" style="color:var(--ok);">-</div></div>
-      <div class="stat-card"><div class="label">Askıda / Süresi Dolan</div><div class="val" id="sPasif" style="color:var(--danger);">-</div></div>
-      <div class="stat-card"><div class="label">Toplam Masa</div><div class="val" id="sMasa">-</div></div>
-      <div class="stat-card"><div class="label">Aktif Ürün</div><div class="val" id="sUrun">-</div></div>
+      <div class="stat-card"><div class="label">Aktif Abonelik</div><div class="val" id="sAktif" style="color:#065f46;">-</div></div>
+      <div class="stat-card"><div class="label">Askıda / Süresi Dolan</div><div class="val" id="sPasif" style="color:#b91c1c;">-</div></div>
+      <div class="stat-card"><div class="label">Toplam Masa</div><div class="val" id="sMasa" style="color:#44403c;">-</div></div>
+      <div class="stat-card"><div class="label">Aktif Ürün</div><div class="val" id="sUrun" style="color:#b45309;">-</div></div>
     </div>
 
     <div class="panel">
-      <h2>➕ Yeni Kafe Satışı & Kurulum</h2>
+      <div class="panel-top"><h2>➕ Yeni Kafe Satışı & Kurulum</h2></div>
       <form id="yeniKafeForm" class="form-grid">
         <div>
           <label>Kafe Adı</label>
@@ -106,7 +169,7 @@
         </div>
         <div>
           <label>Başlangıç Şifresi</label>
-          <input id="kSifre" required placeholder="En az 4 karakter" value="kafe123" />
+          <input id="kSifre" required placeholder="En az 4 karakter" value="Kafe2026!xA1" />
         </div>
         <div>
           <label>Masa Sayısı</label>
@@ -122,13 +185,13 @@
           </select>
         </div>
         <div>
-          <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;">
+          <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">
             Kafeyi Oluştur & Aç
           </button>
         </div>
       </form>
-      <div style="margin-top:10px;font-size:13px;color:var(--muted);">
-        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0;">
+      <div style="margin-top:12px;font-size:13px;color:var(--muted);">
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0;font-weight:500;">
           <input type="checkbox" id="kOrnek" checked style="width:auto;" />
           Yeni kafeye 8 görselli örnek ürün (Türk Kahvesi, Latte, Cheesecake vb.) otomatik yüklensin
         </label>
@@ -136,26 +199,12 @@
     </div>
 
     <div class="panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-        <h2 style="margin:0;">🏪 Kayıtlı Kafeler (Uzaktan Kontrol)</h2>
-        <button class="btn btn-light" onclick="hepsiniYukle()">↻ Yenile</button>
+      <div class="panel-top">
+        <h2>🏪 Kayıtlı Kafeler (Uzaktan Kontrol)</h2>
+        <button class="btn btn-light btn-sm" onclick="hepsiniYukle()">↻ Yenile</button>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Kafe Adı</th>
-              <th>E-Posta</th>
-              <th>Durum</th>
-              <th>Abonelik Bitiş</th>
-              <th>Uzaktan İşlemler</th>
-            </tr>
-          </thead>
-          <tbody id="kafeTablo">
-            <tr><td colspan="6" style="text-align:center;color:var(--muted);">Yükleniyor...</td></tr>
-          </tbody>
-        </table>
+      <div class="kafe-grid" id="kafeTablo">
+        <p style="color:var(--muted);font-size:14px;">Yükleniyor...</p>
       </div>
     </div>
   </div>
@@ -164,9 +213,7 @@
 
   <script>
     const token = localStorage.getItem('token');
-    if (!token) {
-      window.location.href = '/login.html';
-    }
+    if (!token) window.location.href = '/login.html';
 
     function mesaj(text) {
       const t = document.getElementById('toast');
@@ -209,41 +256,47 @@
       if (!r.ok) return;
       const kafeler = await r.json();
       const bugun = new Date().toISOString().slice(0, 10);
-      const tbody = document.getElementById('kafeTablo');
+      const alan = document.getElementById('kafeTablo');
 
       if (!kafeler.length) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Henüz kafe yok.</td></tr>';
+        alan.innerHTML = '<p style="color:var(--muted);font-size:14px;">Henüz kayıtlı kafe yok.</p>';
         return;
       }
 
-      tbody.innerHTML = kafeler.map(k => {
+      alan.innerHTML = kafeler.map(k => {
         const aktifMi = k.durum === 'aktif' && k.bitis_tarihi >= bugun;
         const menuLink = `${window.location.origin}/menu.html?kafe=${k.id}`;
         return `
-          <tr>
-            <td><strong>#${k.id}</strong></td>
-            <td><strong>${k.ad}</strong></td>
-            <td>${k.email || '-'}</td>
-            <td>
+          <div class="kafe-card">
+            <div class="kafe-head">
+              <div>
+                <div class="kafe-id">Kafe #${k.id}</div>
+                <div class="kafe-ad">${k.ad}</div>
+              </div>
               <span class="badge ${aktifMi ? 'badge-ok' : 'badge-off'}">
                 ${aktifMi ? 'Aktif' : (k.durum !== 'aktif' ? 'Askıda' : 'Süresi Doldu')}
               </span>
-            </td>
-            <td>${k.bitis_tarihi}</td>
-            <td>
-              <div class="actions">
-                <button class="btn btn-primary" onclick="kafeyeGir(${k.id})">👁️ Kafeye Gir</button> <a class="btn btn-light" href="${menuLink}" target="_blank">📱 Menü</a> <button class="btn ${k.durum === 'aktif' ? 'btn-warn' : 'btn-ok'}" onclick="durumDegistir(${k.id}, '${k.durum === 'aktif' ? 'pasif' : 'aktif'}', '${k.bitis_tarihi}')">
-                  ${k.durum === 'aktif' ? '⏸ Askıya Al' : '▶ Aktif Et'}
-                </button>
-                <button class="btn btn-light" onclick="sureUzat(${k.id}, '${k.bitis_tarihi}', 1)">+1 Ay</button>
-                <button class="btn btn-light" onclick="sureUzat(${k.id}, '${k.bitis_tarihi}', 12)">+1 Yıl</button>
-                <button class="btn btn-light" onclick="masaGuncelle(${k.id})">🪑 Masa</button>
-                <button class="btn btn-light" onclick="sifreSifirla(${k.id})">🔑 Şifre</button>
-                <button class="btn btn-light" onclick="linkKopyala('${menuLink}')">📋 QR Link</button>
-                <button class="btn btn-danger" onclick="kafeSil(${k.id}, '${k.ad}')">🗑</button>
-              </div>
-            </td>
-          </tr>
+            </div>
+            <div class="kafe-meta">
+              <div><strong>E-Posta:</strong> ${k.email || '-'}</div>
+              <div><strong>Abonelik Bitiş:</strong> ${k.bitis_tarihi}</div>
+            </div>
+            <div class="kafe-main-actions">
+              <button class="btn btn-primary btn-sm" onclick="kafeyeGir(${k.id})">👁️ Kafeye Gir</button>
+              <a class="btn btn-blue btn-sm" href="${menuLink}" target="_blank">📱 QR Menü</a>
+            </div>
+            <div class="kafe-sub-actions">
+              <button class="btn btn-sm ${k.durum === 'aktif' ? 'btn-warn' : 'btn-ok'}" onclick="durumDegistir(${k.id}, '${k.durum === 'aktif' ? 'pasif' : 'aktif'}', '${k.bitis_tarihi}')">
+                ${k.durum === 'aktif' ? '⏸ Askıya Al' : '▶ Aktif Et'}
+              </button>
+              <button class="btn btn-light btn-sm" onclick="sureUzat(${k.id}, '${k.bitis_tarihi}', 1)">+1 Ay</button>
+              <button class="btn btn-light btn-sm" onclick="sureUzat(${k.id}, '${k.bitis_tarihi}', 12)">+1 Yıl</button>
+              <button class="btn btn-light btn-sm" onclick="masaGuncelle(${k.id})">🪑 Masa</button>
+              <button class="btn btn-light btn-sm" onclick="sifreSifirla(${k.id})">🔑 Şifre</button>
+              <button class="btn btn-light btn-sm" onclick="linkKopyala('${menuLink}')">📋 Link</button>
+              <button class="btn btn-danger btn-sm" onclick="kafeSil(${k.id}, '${k.ad}')">🗑</button>
+            </div>
+          </div>
         `;
       }).join('');
     }
@@ -279,11 +332,23 @@
       }
 
       document.getElementById('yeniKafeForm').reset();
-      document.getElementById('kSifre').value = 'kafe123';
+      document.getElementById('kSifre').value = 'Kafe2026!xA1';
       document.getElementById('kMasa').value = '20';
       mesaj(`"${ad}" oluşturuldu! E-posta: ${email}`);
       hepsiniYukle();
     });
+
+    async function kafeyeGir(id) {
+      const r = await api(`/api/admin/kafeler/${id}/giris`, { method: 'POST' });
+      const d = await r.json();
+      if (!r.ok) { alert(d.error || 'Kafeye giriş yapılamadı.'); return; }
+      localStorage.setItem('admin_token_backup', token);
+      localStorage.setItem('token', d.token);
+      localStorage.setItem('rol', 'kafe');
+      localStorage.setItem('kafe_id', String(d.kafe_id));
+      localStorage.setItem('kafe_adi', d.kafe_adi);
+      window.location.href = '/index.html';
+    }
 
     async function durumDegistir(id, yeniDurum, bitis) {
       await api(`/api/admin/kafeler/${id}`, {
@@ -334,18 +399,6 @@
       hepsiniYukle();
     }
 
-    
-    async function kafeyeGir(id) {
-      const r = await api(`/api/admin/kafeler/${id}/giris`, { method: 'POST' });
-      const d = await r.json();
-      if (!r.ok) { alert(d.error || 'Kafeye giriş yapılamadı.'); return; }
-      localStorage.setItem('admin_token_backup', token);
-      localStorage.setItem('token', d.token);
-      localStorage.setItem('rol', 'kafe');
-      localStorage.setItem('kafe_id', String(d.kafe_id));
-      localStorage.setItem('kafe_adi', d.kafe_adi);
-      window.location.href = '/index.html';
-    }
     function cikisYap() {
       localStorage.removeItem('token');
       window.location.href = '/login.html';
@@ -355,4 +408,3 @@
   </script>
 </body>
 </html>
-
