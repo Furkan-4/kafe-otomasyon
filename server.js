@@ -100,6 +100,17 @@ async function initDb() {
   await dbRun(`CREATE TABLE IF NOT EXISTS siparisler (id INTEGER PRIMARY KEY AUTOINCREMENT, kafe_id INTEGER DEFAULT 1, masa_id INTEGER NOT NULL, durum TEXT DEFAULT 'acik', ara_toplam REAL DEFAULT 0, iskonto_tutari REAL DEFAULT 0, iskonto_tipi TEXT DEFAULT 'tutar', toplam_tutar REAL DEFAULT 0, odeme_yontemi TEXT, nakit_tutar REAL DEFAULT 0, kart_tutar REAL DEFAULT 0, olusturma_tarihi DATETIME DEFAULT CURRENT_TIMESTAMP)`);
   await dbRun(`CREATE TABLE IF NOT EXISTS siparis_detaylari (id INTEGER PRIMARY KEY AUTOINCREMENT, siparis_id INTEGER NOT NULL, urun_id INTEGER NOT NULL, adet INTEGER NOT NULL, birim_fiyat REAL NOT NULL, ikram INTEGER DEFAULT 0, not_metni TEXT DEFAULT '')`);
 
+  // Eski tekil masa_no UNIQUE kisitini kaldirip (kafe_id, masa_no) multi-tenant yapisina gecir
+  const masaTbl = await dbGet(`SELECT sql FROM sqlite_master WHERE type='table' AND name='masalar'`);
+  if (masaTbl && masaTbl.sql && /masa_no\s+TEXT\s+UNIQUE/i.test(masaTbl.sql)) {
+    await dbRun(`CREATE TABLE masalar_yeni (id INTEGER PRIMARY KEY AUTOINCREMENT, kafe_id INTEGER DEFAULT 1, masa_no TEXT NOT NULL, durum TEXT DEFAULT 'bos')`);
+    await dbRun(`INSERT INTO masalar_yeni (id, kafe_id, masa_no, durum) SELECT id, COALESCE(kafe_id, 1), masa_no, COALESCE(durum, 'bos') FROM masalar`);
+    await dbRun(`DROP TABLE masalar`);
+    await dbRun(`ALTER TABLE masalar_yeni RENAME TO masalar`);
+    console.log('masalar tablosu multi-tenant (kafe_id, masa_no) yapisina tasindi.');
+  }
+  await dbRun(`CREATE UNIQUE INDEX IF NOT EXISTS idx_masalar_kafe_no ON masalar(kafe_id, masa_no)`);
+
   let demoKafe = await dbGet('SELECT * FROM kafeler ORDER BY id ASC LIMIT 1');
   if (!demoKafe) {
     const d = new Date();
@@ -115,11 +126,14 @@ async function initDb() {
   await dbRun(`UPDATE kullanicilar SET sifre_hash = ? WHERE email = 'admin@sistem.com'`, [hashSifre('KafeAdmin2026!xR9')]);
   await dbRun(`UPDATE kullanicilar SET sifre_hash = ? WHERE email = 'demo@kafe.com'`, [hashSifre('DemoKafe2026!mZ4')]);
 
-  await masalariTamamla(demoKafe.id, VARSAYILAN_MASA_SAYISI);
-
-  const urunSayi = await dbGet('SELECT COUNT(*) AS count FROM urunler WHERE kafe_id = ?', [demoKafe.id]);
-  if (!urunSayi || urunSayi.count === 0) {
-    await ornekUrunleriEkle(demoKafe.id);
+  // Tum kayitli kafelerde masa (en az 20) ve urun (bos ise 8 ornek urun) oldugunu garanti et
+  const tumKafeler = await dbAll('SELECT id FROM kafeler ORDER BY id ASC');
+  for (const kf of tumKafeler) {
+    await masalariTamamla(kf.id, VARSAYILAN_MASA_SAYISI);
+    const urunSayi = await dbGet('SELECT COUNT(*) AS count FROM urunler WHERE kafe_id = ?', [kf.id]);
+    if (!urunSayi || urunSayi.count === 0) {
+      await ornekUrunleriEkle(kf.id);
+    }
   }
   console.log('SQLite tam surum hazir: Admin + Urun Yonetimi + Gun Sonu + 20 Masa aktif.');
 }

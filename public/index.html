@@ -169,15 +169,74 @@
       gap: 14px;
     }
     .urun-card {
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: 14px;
       overflow: hidden;
       background: #fff;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      transition: transform 0.1s, border-color 0.1s, box-shadow 0.1s;
+      transition: transform 0.1s, border-color 0.15s, box-shadow 0.15s;
       user-select: none;
+      position: relative;
+    }
+    .urun-card.secili {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(180,83,9,0.18), 0 6px 16px rgba(180,83,9,0.12);
+    }
+    .urun-adet-rozet {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.28);
+      z-index: 3;
+      border: 2px solid #fff;
+    }
+    .urun-eklendi-etiket {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: #065f46;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+      z-index: 3;
+      pointer-events: none;
+      animation: eklendiPop 0.85s ease forwards;
+    }
+    @keyframes eklendiPop {
+      0% { opacity: 0; transform: scale(0.8); }
+      18% { opacity: 1; transform: scale(1.06); }
+      80% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.95); }
+    }
+    .urun-card.flash {
+      animation: kartFlash 0.45s ease;
+    }
+    @keyframes kartFlash {
+      0% { transform: scale(0.96); box-shadow: 0 0 0 4px rgba(16,185,129,0.45); border-color: #059669; }
+      100% { transform: scale(1); }
+    }
+    .adisyon-item.yeni-eklenen {
+      background: #fef3c7;
+      border-radius: 8px;
+      padding: 8px 8px;
+      margin: 0 -8px;
+      transition: background 0.6s ease;
     }
     .urun-card:hover {
       transform: translateY(-2px);
@@ -343,6 +402,7 @@
           <span id="toplamTutar">0.00 ₺</span>
         </div>
 
+        <button class="btn btn-primary" id="btnSiparisKaydet" style="width:100%;padding:12px;margin-bottom:8px;font-size:14px;" onclick="siparisiKaydet()">💾 Siparişi Kaydet</button>
         <div class="odeme-grid">
           <button class="btn btn-nakit" style="padding:12px;" onclick="odemeAl('nakit')">💵 Nakit</button>
           <button class="btn btn-kart" style="padding:12px;" onclick="odemeAl('kart')">💳 Kart</button>
@@ -412,6 +472,53 @@
     let urunCache = [];
     let kasaSeciliKat = 'Tümü';
     let istekSayaci = 0;
+    let bekleyenIstekler = [];
+    let sonEklenenUrunId = null;
+    let sonEklenenTimer = null;
+
+    function kisaBildirim(metin) {
+      let t = document.getElementById('kasaToast');
+      if (!t) {
+        t = document.createElement('div');
+        t.id = 'kasaToast';
+        t.style.cssText = 'position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1c1917;color:#fff;padding:11px 20px;border-radius:999px;font-size:13.5px;font-weight:700;z-index:9999;box-shadow:0 10px 25px rgba(0,0,0,0.24);transition:opacity 0.2s;';
+        document.body.appendChild(t);
+      }
+      t.textContent = metin;
+      t.style.display = 'block';
+      t.style.opacity = '1';
+      clearTimeout(window.__kasaToastTimer);
+      window.__kasaToastTimer = setTimeout(() => {
+        t.style.opacity = '0';
+        setTimeout(() => { t.style.display = 'none'; }, 220);
+      }, 2200);
+    }
+
+    async function siparisiKaydet() {
+      if (!seciliMasa) return;
+      if (!aktifKalemler.length) {
+        kisaBildirim('Kaydedilecek ürün yok.');
+        return;
+      }
+      const btn = document.getElementById('btnSiparisKaydet');
+      const masaAdi = seciliMasa.ad;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Kaydediliyor...';
+      }
+      try {
+        if (bekleyenIstekler.length) {
+          await Promise.allSettled(bekleyenIstekler.slice());
+        }
+        kisaBildirim(`✓ ${masaAdi} siparişi kaydedildi!`);
+        masalaraDon();
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '💾 Siparişi Kaydet';
+        }
+      }
+    }
 
     function api(url, opts = {}) {
       return fetch(url, {
@@ -498,8 +605,15 @@
 
     function kasaUrunleriCiz() {
       const list = kasaSeciliKat === 'Tümü' ? urunCache : urunCache.filter(u => u.kategori === kasaSeciliKat);
-      document.getElementById('urunGrid').innerHTML = list.map(u => `
-        <div class="urun-card" onclick="urunEkle(${u.id})">
+      document.getElementById('urunGrid').innerHTML = list.map(u => {
+        const toplamAdet = aktifKalemler
+          .filter(k => k.urun_id === u.id && !k.ikram)
+          .reduce((sum, k) => sum + Number(k.adet || 0), 0);
+        const flashMi = sonEklenenUrunId === u.id;
+        return `
+        <div class="urun-card ${toplamAdet > 0 ? 'secili' : ''} ${flashMi ? 'flash' : ''}" data-urun-id="${u.id}" onclick="urunEkle(${u.id})">
+          ${toplamAdet > 0 ? `<span class="urun-adet-rozet">${toplamAdet}x</span>` : ''}
+          ${flashMi ? `<span class="urun-eklendi-etiket">✓ Eklendi</span>` : ''}
           <div class="urun-img-wrap"><img src="${u.resim_url}" alt="${u.ad}" /></div>
           <div class="urun-info">
             <div class="kat">${u.kategori}</div>
@@ -507,7 +621,8 @@
             <div class="fiyat">${Number(u.fiyat).toFixed(2)} ₺</div>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     async function urunleriYukle() {
@@ -536,7 +651,7 @@
       document.getElementById('toplamTutar').textContent = aktifToplam.toFixed(2) + ' ₺';
 
       box.innerHTML = aktifKalemler.map(k => `
-        <div class="adisyon-item">
+        <div class="adisyon-item ${sonEklenenUrunId === k.urun_id && !k.ikram ? 'yeni-eklenen' : ''}">
           <span><strong>${k.adet}x</strong> ${k.urun_adi}</span>
           <span style="display:flex;align-items:center;gap:5px;">
             <strong>${k.ikram ? 'İKRAM' : (k.adet * k.birim_fiyat).toFixed(2) + ' ₺'}</strong>
@@ -545,6 +660,14 @@
           </span>
         </div>
       `).join('');
+
+      if (sonEklenenUrunId) {
+        const vurgulanan = box.querySelector('.adisyon-item.yeni-eklenen');
+        if (vurgulanan) vurgulanan.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      if (urunCache.length && document.getElementById('viewSiparis').style.display !== 'none') {
+        kasaUrunleriCiz();
+      }
     }
 
     function yereldenToplamHesapla() {
@@ -595,24 +718,45 @@
           ikram: 0
         });
       }
+      sonEklenenUrunId = urunId;
+      clearTimeout(sonEklenenTimer);
+      sonEklenenTimer = setTimeout(() => {
+        sonEklenenUrunId = null;
+        if (urunCache.length && document.getElementById('viewSiparis').style.display !== 'none') {
+          kasaUrunleriCiz();
+          document.querySelectorAll('#adisyonList .adisyon-item.yeni-eklenen').forEach(el => el.classList.remove('yeni-eklenen'));
+        }
+      }, 900);
+
       yereldenToplamHesapla();
       adisyonCiz();
+      const yeniAdet = aktifKalemler
+        .filter(k => k.urun_id === urunId && !k.ikram)
+        .reduce((s, k) => s + Number(k.adet || 0), 0);
+      kisaBildirim(`+1 ${urun.ad} eklendi (Toplam: ${yeniAdet}x)`);
 
       // 2) Arka planda sunucuya kaydet ve tek seferde esitle
-      try {
-        const r = await api('/api/siparis/ekle', {
-          method: 'POST',
-          body: JSON.stringify({ masa_id: seciliMasa.id, urun_id: urunId, adet: 1 })
-        });
-        if (!r.ok) { await siparisYukle(); return; }
-        const d = await r.json();
-        aktifAraToplam = Number(d.ara_toplam || 0);
-        aktifIndirim = Number(d.iskonto_tutari || 0);
-        aktifToplam = Number(d.toplam_tutar || 0);
-        await siparisYukle();
-      } catch {
-        await siparisYukle();
-      }
+      const p = (async () => {
+        try {
+          const r = await api('/api/siparis/ekle', {
+            method: 'POST',
+            body: JSON.stringify({ masa_id: seciliMasa.id, urun_id: urunId, adet: 1 })
+          });
+          if (!r.ok) { await siparisYukle(); return; }
+          const d = await r.json();
+          aktifAraToplam = Number(d.ara_toplam || 0);
+          aktifIndirim = Number(d.iskonto_tutari || 0);
+          aktifToplam = Number(d.toplam_tutar || 0);
+          await siparisYukle();
+        } catch {
+          await siparisYukle();
+        }
+      })();
+      bekleyenIstekler.push(p);
+      p.finally(() => {
+        bekleyenIstekler = bekleyenIstekler.filter(x => x !== p);
+      });
+      await p;
     }
 
     async function iskontoUygula() {
