@@ -5,193 +5,298 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kafe Otomasyon — Kasa & POS</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
-    body { margin: 0; background: #f1f5f9; color: #0f172a; }
-
-    .topbar {
-      background: #0f172a; color: #fff; padding: 12px 18px;
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    :root {
+      --bg: #f3f1ee;
+      --surface: #ffffff;
+      --topbar: #1c1917;
+      --text: #1c1917;
+      --muted: #78716c;
+      --border: #e7e5e4;
+      --accent: #b45309;
+      --slate: #334155;
+      --blue: #1d4ed8;
+      --danger: #b91c1c;
     }
-    .topbar h1 { margin: 0; font-size: 17px; font-weight: 700; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    /* UST BAR */
+    .topbar {
+      background: var(--topbar); color: #fafaf9; padding: 12px 18px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    }
+    .topbar h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.2px; }
     .nav-btns { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
     .btn {
       border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer;
-      font-weight: 600; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+      font-weight: 600; font-size: 13px; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: all 0.14s ease;
     }
-    .btn-tab { background: #1e293b; color: #cbd5e1; }
-    .btn-tab.active { background: #2563eb; color: #fff; }
-    .btn-light { background: #e2e8f0; color: #0f172a; }
-    .btn-primary { background: #2563eb; color: #fff; }
-    .btn-ok { background: #16a34a; color: #fff; }
-    .btn-warn { background: #d97706; color: #fff; }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 6px; }
+    .btn:hover { filter: brightness(0.95); }
+    .btn-tab { background: #292524; color: #d6d3d1; }
+    .btn-tab.active { background: var(--accent); color: #fff; }
+    .btn-light { background: #f5f5f4; color: var(--text); border: 1px solid var(--border); }
+    .btn-nakit { background: #44403c; color: #fafaf9; }
+    .btn-kart { background: var(--blue); color: #fff; }
+    .btn-parcali { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 5px 8px; font-size: 12px; border-radius: 6px; }
 
-    .wrap { max-width: 1400px; margin: 14px auto; padding: 0 12px; }
-    .layout { display: grid; grid-template-columns: 1fr 360px; gap: 14px; }
-    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
-
-    .card {
-      background: #fff; border-radius: 12px; padding: 14px;
-      border: 1px solid #e2e8f0; box-shadow: 0 1px 4px rgba(15,23,42,0.04); margin-bottom: 14px;
+    /* 3 SUTUNLU KASA EKRANI */
+    .pos-layout {
+      display: grid;
+      grid-template-columns: 230px 1fr 340px;
+      gap: 14px;
+      padding: 14px;
+      height: calc(100vh - 60px);
+      max-width: 1680px;
+      margin: 0 auto;
     }
-    .card h2 { margin: 0 0 10px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
+    @media (max-width: 1100px) {
+      .pos-layout { grid-template-columns: 1fr; height: auto; }
+      .panel { max-height: none !important; }
+    }
 
-    .masa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 3px 12px rgba(28,25,23,0.05);
+    }
+    .panel-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 14px;
+      background: #fafaf9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .panel-body {
+      padding: 12px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* SOL: MASALAR */
+    .masa-list { display: flex; flex-direction: column; gap: 7px; }
     .masa {
-      border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 10px 6px; text-align: center;
-      cursor: pointer; background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      transition: all 0.12s;
     }
-    .masa.dolu { background: #fef2f2; border-color: #ef4444; }
-    .masa.secili { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 2px rgba(37,99,235,0.2); }
-    .masa .ad { font-weight: 700; font-size: 13px; }
-    .masa .tutar { font-size: 12px; color: #475569; margin-top: 3px; font-weight: 600; }
+    .masa:hover { border-color: #a8a29e; background: #fafaf9; }
+    .masa.dolu { background: #fef2f2; border-color: #fca5a5; }
+    .masa.secili {
+      border-color: var(--accent);
+      background: #fffbeb;
+      box-shadow: 0 0 0 2px rgba(180,83,9,0.18);
+    }
+    .masa .ad { font-weight: 700; font-size: 13.5px; }
+    .masa .tutar { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+    .masa.dolu .tutar { color: var(--danger); }
 
-    .urun-kat-bar {
-      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px;
+    /* ORTA: URUNLER */
+    .kat-bar {
+      display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px;
+      border-bottom: 1px solid var(--border); background: #fff;
     }
     .kat-chip {
-      border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
-      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      border: 1px solid var(--border); background: #fafaf9; color: #44403c;
+      padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
       cursor: pointer; white-space: nowrap;
     }
-    .kat-chip.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .kat-chip.active { background: var(--topbar); color: #fff; border-color: var(--topbar); }
 
-    .urun-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-    .urun-card {
-      border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; background: #fff;
-      cursor: pointer; display: flex; flex-direction: column;
+    .urun-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
     }
-    .urun-card:hover { border-color: #2563eb; }
-    .urun-img-wrap { width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: #e2e8f0; }
+    .urun-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .urun-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .urun-img-wrap { width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: #e7e5e4; }
     .urun-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .urun-info { padding: 8px; }
-    .urun-info .kat { font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: 600; }
-    .urun-info .ad { font-weight: 700; font-size: 13px; margin: 2px 0; }
-    .urun-info .fiyat { font-weight: 800; color: #2563eb; font-size: 14px; }
+    .urun-info { padding: 9px 10px; }
+    .urun-info .kat { font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .urun-info .ad { font-weight: 700; font-size: 13.5px; margin: 3px 0; }
+    .urun-info .fiyat { font-weight: 800; color: var(--accent); font-size: 14.5px; }
 
+    /* SAG: ADISYON & ODEME */
     .adisyon-item {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 7px 0; border-bottom: 1px solid #f1f5f9; font-size: 13.5px; gap: 6px;
+      padding: 8px 0; border-bottom: 1px solid #f5f5f4; font-size: 13.5px; gap: 6px;
+    }
+    .odeme-footer {
+      border-top: 1px solid var(--border);
+      padding: 12px 14px;
+      background: #fafaf9;
     }
     .toplam-box {
-      background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px; border-radius: 10px;
-      margin: 12px 0; display: flex; justify-content: space-between; font-size: 18px; font-weight: 800;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 19px; font-weight: 800; margin: 10px 0 12px;
     }
-    .odeme-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-    .parcali-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 12px; margin-top: 8px; }
+    .odeme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .parcali-box {
+      background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px;
+      padding: 10px; margin-top: 8px;
+    }
 
     input, select {
-      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+      width: 100%; padding: 8px 10px; border: 1px solid #d6d3d1; border-radius: 8px;
       font-size: 13.5px; margin-bottom: 8px; background: #fff;
     }
-    label { font-size: 12px; font-weight: 600; color: #475569; display: block; margin-bottom: 3px; }
+    label { font-size: 11.5px; font-weight: 700; color: var(--muted); display: block; margin-bottom: 3px; }
 
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-    .stat-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; }
-    .stat-card .lbl { font-size: 12px; color: #64748b; font-weight: 700; text-transform: uppercase; }
-    .stat-card .val { font-size: 24px; font-weight: 800; margin-top: 6px; }
-
+    /* DIGER SEKMELER */
+    .wrap { max-width: 1260px; margin: 18px auto; padding: 0 14px; }
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 16px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .stat-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .stat-card .lbl { font-size: 11.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .stat-card .val { font-size: 25px; font-weight: 800; margin-top: 6px; }
     table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; font-size: 13.5px; vertical-align: middle; }
-    th { font-size: 11.5px; text-transform: uppercase; color: #64748b; }
-    .mini-img { width: 48px; height: 36px; object-fit: cover; border-radius: 6px; display: block; background: #e2e8f0; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13.5px; vertical-align: middle; }
+    th { font-size: 11.5px; text-transform: uppercase; color: var(--muted); }
+    .mini-img { width: 48px; height: 36px; object-fit: cover; border-radius: 6px; display: block; background: #e7e5e4; }
   </style>
 </head>
 <body>
   <div class="topbar">
     <h1 id="kafeBaslik">☕ Kafe Otomasyon</h1>
     <div class="nav-btns">
-      <button class="btn btn-tab active" id="tabBtnKasa" onclick="sekmeAc('kasa')">🪑 Masalar & Kasa</button>
+      <button class="btn btn-tab active" id="tabBtnKasa" onclick="sekmeAc('kasa')">🪑 Kasa</button>
       <button class="btn btn-tab" id="tabBtnUrun" onclick="sekmeAc('urun')">📦 Ürün Yönetimi</button>
       <button class="btn btn-tab" id="tabBtnRapor" onclick="sekmeAc('rapor')">📊 Gün Sonu</button>
       <a id="qrMenuLink" href="/menu.html?kafe=1" target="_blank" class="btn btn-light">📱 QR Menü</a>
       <a href="/qr-kodlar.html" class="btn btn-light">🖨️ Masa QR</a>
-      <button id="adminDonBtn" onclick="adminPaneleDon()" class="btn btn-warn" style="display:none;">← Admin'e Dön</button>
+      <button id="adminDonBtn" onclick="adminPaneleDon()" class="btn btn-parcali" style="display:none;">← Admin'e Dön</button>
       <button onclick="cikis()" class="btn btn-danger">Çıkış</button>
     </div>
   </div>
 
-  <div class="wrap">
-    <!-- SEKME 1: KASA -->
-    <div id="tabKasa" class="layout">
-      <div>
-        <div class="card">
-          <h2><span>🪑 Masalar</span><span style="font-size:12px;color:#64748b;font-weight:500;">Sipariş için masaya tıklayın</span></h2>
-          <div class="masa-grid" id="masaGrid">Yükleniyor...</div>
+  <!-- SEKME 1: 3 SUTUNLU KASA -->
+  <div id="tabKasa" class="pos-layout">
+    <!-- SOL: MASALAR -->
+    <aside class="panel">
+      <div class="panel-header">
+        <span>🪑 Masalar</span>
+        <span id="doluSayi" style="font-size:11.5px;color:var(--muted);">0 dolu</span>
+      </div>
+      <div class="panel-body">
+        <div class="masa-list" id="masaGrid">Yükleniyor...</div>
+      </div>
+    </aside>
+
+    <!-- ORTA: URUNLER -->
+    <main class="panel">
+      <div class="panel-header">
+        <span>📋 Ürünler</span>
+      </div>
+      <div class="kat-bar" id="kasaKatBar"></div>
+      <div class="panel-body">
+        <div class="urun-grid" id="urunGrid">Yükleniyor...</div>
+      </div>
+    </main>
+
+    <!-- SAG: ADISYON & ODEME -->
+    <section class="panel">
+      <div class="panel-header">
+        <span id="seciliMasaBaslik">Masa Seçin</span>
+        <button class="btn btn-light btn-sm" onclick="fisYazdir()">🖨️ Fiş</button>
+      </div>
+      <div class="panel-body" id="adisyonList">
+        <p style="color:var(--muted);font-size:13.5px;margin:0;">Soldan bir masa seçin.</p>
+      </div>
+      <div class="odeme-footer">
+        <div style="display:flex;gap:6px;">
+          <input type="number" id="iskontoInput" placeholder="İskonto (₺)" style="margin:0;" />
+          <button class="btn btn-light" onclick="iskontoUygula()">Uygula</button>
         </div>
-        <div class="card">
-          <h2><span>📋 Ürünler</span></h2>
-          <div class="urun-kat-bar" id="kasaKatBar"></div>
-          <div class="urun-grid" id="urunGrid">Yükleniyor...</div>
+        <div class="toplam-box">
+          <span>Toplam</span>
+          <span id="toplamTutar">0.00 ₺</span>
+        </div>
+        <div class="odeme-grid">
+          <button class="btn btn-nakit" style="padding:11px;" onclick="odemeAl('nakit')">💵 Nakit</button>
+          <button class="btn btn-kart" style="padding:11px;" onclick="odemeAl('kart')">💳 Kart</button>
+        </div>
+        <button class="btn btn-parcali" style="width:100%;padding:10px;" onclick="parcaliAc()">➗ Bölerek / Parçalı Ödeme</button>
+
+        <div class="parcali-box" id="parcaliBox" style="display:none;">
+          <label>Nakit Tutar (₺)</label>
+          <input type="number" id="nakitInput" step="0.01" min="0" value="0" />
+          <label>Kart Tutar (₺)</label>
+          <input type="number" id="kartInput" step="0.01" min="0" value="0" />
+          <button class="btn btn-primary" style="width:100%;" onclick="parcaliOde()">Ödemeyi Tamamla</button>
         </div>
       </div>
+    </section>
+  </div>
 
-      <div>
-        <div class="card" style="position: sticky; top: 14px;">
-          <h2 id="seciliMasaBaslik">Masa Seçin</h2>
-          <div id="adisyonList"><p style="color:#64748b;font-size:13.5px;">Soldan bir masa seçin.</p></div>
-          <div style="margin-top:10px;display:flex;gap:6px;">
-            <input type="number" id="iskontoInput" placeholder="İskonto (₺)" style="margin:0;" />
-            <button class="btn btn-light" onclick="iskontoUygula()">Uygula</button>
-          </div>
-          <div class="toplam-box"><span>Toplam</span><span id="toplamTutar">0.00 ₺</span></div>
-          <div class="odeme-btns">
-            <button class="btn btn-ok" style="justify-content:center;" onclick="odemeAl('nakit')">💵 Nakit</button>
-            <button class="btn btn-primary" style="justify-content:center;" onclick="odemeAl('kart')">💳 Kart</button>
-          </div>
-          <button class="btn btn-warn" style="width:100%;justify-content:center;" onclick="parcaliAc()">➗ Bölerek / Parçalı Ödeme</button>
-          <button class="btn btn-light" style="width:100%;justify-content:center;margin-top:8px;" onclick="fisYazdir()">🖨️ Fiş Yazdır</button>
-
-          <div class="parcali-box" id="parcaliBox" style="display:none;">
-            <label>Nakit Tutar (₺)</label>
-            <input type="number" id="nakitInput" step="0.01" min="0" value="0" />
-            <label>Kart Tutar (₺)</label>
-            <input type="number" id="kartInput" step="0.01" min="0" value="0" />
-            <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="parcaliOde()">Ödemeyi Tamamla</button>
-          </div>
+  <!-- SEKME 2: URUN YONETIMI -->
+  <div id="tabUrun" class="wrap" style="display:none;">
+    <div class="card">
+      <h2 id="urunFormBaslik">➕ Yeni Ürün Ekle</h2>
+      <form id="urunForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;align-items:end;">
+        <input type="hidden" id="editUrunId" value="" />
+        <div><label>Kategori</label><input id="uKat" required placeholder="Örn: Sıcak İçecekler" /></div>
+        <div><label>Ürün Adı</label><input id="uAd" required placeholder="Örn: Mocha" /></div>
+        <div><label>Açıklama</label><input id="uAcik" placeholder="Kısa açıklama" /></div>
+        <div><label>Fiyat (₺)</label><input id="uFiyat" type="number" step="0.01" required placeholder="120" /></div>
+        <div><label>Görsel Linki</label><input id="uResim" placeholder="https://..." /></div>
+        <div style="display:flex;gap:6px;">
+          <button type="submit" id="urunKaydetBtn" class="btn btn-primary" style="flex:1;padding:9px;">Ekle</button>
+          <button type="button" id="urunIptalBtn" class="btn btn-light" style="display:none;padding:9px;" onclick="duzenlemeIptal()">İptal</button>
         </div>
+      </form>
+    </div>
+    <div class="card">
+      <h2>📦 Mevcut Ürünler</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Görsel</th><th>Kategori</th><th>Ürün</th><th>Açıklama</th><th>Fiyat</th><th>İşlem</th></tr></thead>
+          <tbody id="urunYonetimTablo"></tbody>
+        </table>
       </div>
     </div>
+  </div>
 
-    <!-- SEKME 2: URUN YONETIMI -->
-    <div id="tabUrun" style="display:none;">
-      <div class="card">
-        <h2 id="urunFormBaslik">➕ Yeni Ürün Ekle</h2>
-        <form id="urunForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;align-items:end;">
-          <input type="hidden" id="editUrunId" value="" />
-          <div><label>Kategori</label><input id="uKat" required placeholder="Örn: Sıcak İçecekler" /></div>
-          <div><label>Ürün Adı</label><input id="uAd" required placeholder="Örn: Mocha" /></div>
-          <div><label>Açıklama</label><input id="uAcik" placeholder="Kısa açıklama" /></div>
-          <div><label>Fiyat (₺)</label><input id="uFiyat" type="number" step="0.01" required placeholder="120" /></div>
-          <div><label>Görsel Linki</label><input id="uResim" placeholder="https://..." /></div>
-          <div style="display:flex;gap:6px;">
-            <button type="submit" id="urunKaydetBtn" class="btn btn-primary" style="flex:1;justify-content:center;padding:9px;">Ekle</button>
-            <button type="button" id="urunIptalBtn" class="btn btn-light" style="display:none;padding:9px;" onclick="duzenlemeIptal()">İptal</button>
-          </div>
-        </form>
-      </div>
-      <div class="card">
-        <h2>📦 Mevcut Ürünler</h2>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead><tr><th>Görsel</th><th>Kategori</th><th>Ürün</th><th>Açıklama</th><th>Fiyat</th><th>İşlem</th></tr></thead>
-            <tbody id="urunYonetimTablo"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- SEKME 3: GUN SONU RAPORU -->
-    <div id="tabRapor" style="display:none;">
-      <div class="stats">
-        <div class="stat-card"><div class="lbl">Bugünkü Adisyon</div><div class="val" id="rAdisyon">0</div></div>
-        <div class="stat-card"><div class="lbl">Nakit Toplam</div><div class="val" id="rNakit" style="color:#16a34a;">0.00 ₺</div></div>
-        <div class="stat-card"><div class="lbl">Kart Toplam</div><div class="val" id="rKart" style="color:#2563eb;">0.00 ₺</div></div>
-        <div class="stat-card"><div class="lbl">Toplam İskonto</div><div class="val" id="rIskonto" style="color:#d97706;">0.00 ₺</div></div>
-        <div class="stat-card"><div class="lbl">Genel Ciro</div><div class="val" id="rToplam">0.00 ₺</div></div>
-      </div>
+  <!-- SEKME 3: GUN SONU -->
+  <div id="tabRapor" class="wrap" style="display:none;">
+    <div class="stats">
+      <div class="stat-card"><div class="lbl">Bugünkü Adisyon</div><div class="val" id="rAdisyon">0</div></div>
+      <div class="stat-card"><div class="lbl">Nakit Toplam</div><div class="val" id="rNakit" style="color:#44403c;">0.00 ₺</div></div>
+      <div class="stat-card"><div class="lbl">Kart Toplam</div><div class="val" id="rKart" style="color:#1d4ed8;">0.00 ₺</div></div>
+      <div class="stat-card"><div class="lbl">Toplam İskonto</div><div class="val" id="rIskonto" style="color:#b45309;">0.00 ₺</div></div>
+      <div class="stat-card"><div class="lbl">Genel Ciro</div><div class="val" id="rToplam">0.00 ₺</div></div>
     </div>
   </div>
 
@@ -218,10 +323,12 @@
     }
 
     function sekmeAc(ad) {
-      ['kasa','urun','rapor'].forEach(t => {
-        document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).style.display = (t === ad ? (t === 'kasa' ? 'grid' : 'block') : 'none');
-        document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === ad);
-      });
+      document.getElementById('tabKasa').style.display = ad === 'kasa' ? 'grid' : 'none';
+      document.getElementById('tabUrun').style.display = ad === 'urun' ? 'block' : 'none';
+      document.getElementById('tabRapor').style.display = ad === 'rapor' ? 'block' : 'none';
+      document.getElementById('tabBtnKasa').classList.toggle('active', ad === 'kasa');
+      document.getElementById('tabBtnUrun').classList.toggle('active', ad === 'urun');
+      document.getElementById('tabBtnRapor').classList.toggle('active', ad === 'rapor');
       if (ad === 'rapor') raporYukle();
       if (ad === 'urun') urunYonetimYukle();
     }
@@ -230,11 +337,13 @@
       const r = await api('/api/masalar');
       if (r.status === 401) { window.location.href = '/login.html'; return; }
       const masalar = await r.json();
+      const dolu = masalar.filter(m => m.durum === 'dolu').length;
+      document.getElementById('doluSayi').textContent = `${dolu} / ${masalar.length} dolu`;
       document.getElementById('masaGrid').innerHTML = masalar.map(m => `
         <div class="masa ${m.durum === 'dolu' ? 'dolu' : ''} ${seciliMasa && seciliMasa.id === m.id ? 'secili' : ''}"
              onclick="masaSec(${m.id}, '${m.masa_no}')">
-          <div class="ad">${m.masa_no}</div>
-          <div class="tutar">${Number(m.toplam_tutar || 0).toFixed(2)} ₺</div>
+          <span class="ad">${m.masa_no}</span>
+          <span class="tutar">${Number(m.toplam_tutar || 0).toFixed(2)} ₺</span>
         </div>
       `).join('');
     }
@@ -277,7 +386,7 @@
           <td><img class="mini-img" src="${u.resim_url}" alt="${u.ad}" /></td>
           <td>${u.kategori}</td>
           <td><strong>${u.ad}</strong></td>
-          <td style="color:#64748b;font-size:12.5px;">${u.aciklama || '-'}</td>
+          <td style="color:#78716c;font-size:12.5px;">${u.aciklama || '-'}</td>
           <td><strong>${Number(u.fiyat).toFixed(2)} ₺</strong></td>
           <td>
             <div style="display:flex;gap:6px;">
@@ -352,7 +461,7 @@
 
     async function masaSec(id, ad) {
       seciliMasa = { id, ad };
-      document.getElementById('seciliMasaBaslik').textContent = ad + ' — Adisyon';
+      document.getElementById('seciliMasaBaslik').textContent = ad;
       document.getElementById('parcaliBox').style.display = 'none';
       await masalariYukle();
       await siparisYukle();
@@ -364,7 +473,7 @@
       const data = await r.json();
       const box = document.getElementById('adisyonList');
       if (!data.siparis || !data.kalemler.length) {
-        box.innerHTML = '<p style="color:#64748b;font-size:13.5px;">Açık sipariş yok.</p>';
+        box.innerHTML = '<p style="color:#78716c;font-size:13.5px;margin:0;">Bu masada açık sipariş yok.</p>';
         aktifToplam = 0;
         document.getElementById('toplamTutar').textContent = '0.00 ₺';
         return;
@@ -384,7 +493,7 @@
     }
 
     async function urunEkle(urunId) {
-      if (!seciliMasa) { alert('Önce bir masa seçin.'); return; }
+      if (!seciliMasa) { alert('Önce soldan bir masa seçin.'); return; }
       await api('/api/siparis/ekle', { method: 'POST', body: JSON.stringify({ masa_id: seciliMasa.id, urun_id: urunId, adet: 1 }) });
       await siparisYukle();
       await masalariYukle();
