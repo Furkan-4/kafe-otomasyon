@@ -44,7 +44,6 @@ function dbRun(sql, params = []) {
     });
   });
 }
-
 function dbGet(sql, params = []) {
   return new Promise((resolve, reject) => {
     db.get(sql, params, (err, row) => {
@@ -53,7 +52,6 @@ function dbGet(sql, params = []) {
     });
   });
 }
-
 function dbAll(sql, params = []) {
   return new Promise((resolve, reject) => {
     db.all(sql, params, (err, rows) => {
@@ -63,161 +61,111 @@ function dbAll(sql, params = []) {
   });
 }
 
-async function initDb() {
-  await dbRun(`
-    CREATE TABLE IF NOT EXISTS kafeler (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      ad TEXT NOT NULL,
-      durum TEXT DEFAULT 'aktif',
-      bitis_tarihi TEXT NOT NULL,
-      olusturma_tarihi DATETIME DEFAULT CURRENT_TIMESTAMP
-    )
-  `);
-  await dbRun(`
-    CREATE TABLE IF NOT EXISTS kullanicilar (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      kafe_id INTEGER,
-      ad TEXT NOT NULL,
-      email TEXT UNIQUE NOT NULL,
-      sifre_hash TEXT NOT NULL,
-      rol TEXT NOT NULL DEFAULT 'kafe'
-    )
-  `);
-  await dbRun(`
-    CREATE TABLE IF NOT EXISTS masalar (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      kafe_id INTEGER DEFAULT 1,
-      masa_no TEXT NOT NULL,
-      durum TEXT DEFAULT 'bos'
-    )
-  `);
-  await dbRun(`
-    CREATE TABLE IF NOT EXISTS urunler (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      kafe_id INTEGER DEFAULT 1,
-      kategori TEXT NOT NULL,
-      ad TEXT NOT NULL,
-      aciklama TEXT DEFAULT '',
-      fiyat REAL NOT NULL,
-      resim_url TEXT,
-      aktif INTEGER DEFAULT 1
-    )
-  `);
-  await dbRun(`
-    CREATE TABLE IF NOT EXISTS siparisler (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      kafe_id INTEGER DEFAULT 1,
-      masa_id INTEGER NOT NULL,
-      durum TEXT DEFAULT 'acik',
-      ara_toplam REAL DEFAULT 0,
-      iskonto_tutari REAL DEFAULT 0,
-      iskonto_tipi TEXT DEFAULT 'tutar',
-      toplam_tutar REAL DEFAULT 0,
-      odeme_yontemi TEXT,
-      nakit_tutar REAL DEFAULT 0,
-      kart_tutar REAL DEFAULT 0,
-      olusturma_tarihi DATETIME DEFAULT CURRENT_TIMESTAMP
-    )
-  `);
-  await dbRun(`
-    CREATE TABLE IF NOT EXISTS siparis_detaylari (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      siparis_id INTEGER NOT NULL,
-      urun_id INTEGER NOT NULL,
-      adet INTEGER NOT NULL,
-      birim_fiyat REAL NOT NULL,
-      ikram INTEGER DEFAULT 0,
-      not_metni TEXT DEFAULT ''
-    )
-  `);
+async function masalariTamamla(kafeId, hedefSayi = VARSAYILAN_MASA_SAYISI) {
+  const mr = await dbAll('SELECT masa_no FROM masalar WHERE kafe_id = ?', [kafeId]);
+  const mevcutlar = new Set(mr.map(r => r.masa_no));
+  for (let i = 1; i <= hedefSayi; i++) {
+    const ad = `Masa ${i}`;
+    if (!mevcutlar.has(ad)) {
+      await dbRun(`INSERT INTO masalar (kafe_id, masa_no, durum) VALUES (?, ?, 'bos')`, [kafeId, ad]);
+    }
+  }
+}
 
-  // Demo kafe
+async function ornekUrunleriEkle(kafeId) {
+  const ornekUrunler = [
+    ['Sıcak İçecekler', 'Türk Kahvesi', 'Geleneksel köz tadında', 65],
+    ['Sıcak İçecekler', 'Latte', 'Yumuşak içimli sütlü espresso', 110],
+    ['Sıcak İçecekler', 'Americano', 'Sade ve yoğun espresso', 95],
+    ['Soğuk İçecekler', 'Iced Latte', 'Buzlu sütlü espresso', 120],
+    ['Soğuk İçecekler', 'Iced Americano', 'Ferahlatıcı buzlu kahve', 105],
+    ['Tatlılar', 'San Sebastian Cheesecake', 'Belçika çikolatası soslu', 185],
+    ['Tatlılar', 'Tiramisu', 'Taze mascarpone kremalı', 165],
+    ['Yiyecekler', 'Karışık Tost', 'Kaşarlı, sucuklu, çıtır', 135]
+  ];
+  for (const [kat, ad, acik, fiyat] of ornekUrunler) {
+    await dbRun(
+      `INSERT INTO urunler (kafe_id, kategori, ad, aciklama, fiyat, resim_url, aktif) VALUES (?, ?, ?, ?, ?, ?, 1)`,
+      [kafeId, kat, ad, acik, fiyat, VARSAYILAN_RESIMLER[ad] || GENEL_RESIM]
+    );
+  }
+}
+
+async function initDb() {
+  await dbRun(`CREATE TABLE IF NOT EXISTS oturumlar (token TEXT PRIMARY KEY, user_json TEXT NOT NULL)`);
+  await dbRun(`CREATE TABLE IF NOT EXISTS kafeler (id INTEGER PRIMARY KEY AUTOINCREMENT, ad TEXT NOT NULL, durum TEXT DEFAULT 'aktif', bitis_tarihi TEXT NOT NULL, olusturma_tarihi DATETIME DEFAULT CURRENT_TIMESTAMP)`);
+  await dbRun(`CREATE TABLE IF NOT EXISTS kullanicilar (id INTEGER PRIMARY KEY AUTOINCREMENT, kafe_id INTEGER, ad TEXT NOT NULL, email TEXT UNIQUE NOT NULL, sifre_hash TEXT NOT NULL, rol TEXT NOT NULL DEFAULT 'kafe')`);
+  await dbRun(`CREATE TABLE IF NOT EXISTS masalar (id INTEGER PRIMARY KEY AUTOINCREMENT, kafe_id INTEGER DEFAULT 1, masa_no TEXT NOT NULL, durum TEXT DEFAULT 'bos')`);
+  await dbRun(`CREATE TABLE IF NOT EXISTS urunler (id INTEGER PRIMARY KEY AUTOINCREMENT, kafe_id INTEGER DEFAULT 1, kategori TEXT NOT NULL, ad TEXT NOT NULL, aciklama TEXT DEFAULT '', fiyat REAL NOT NULL, resim_url TEXT, aktif INTEGER DEFAULT 1)`);
+  await dbRun(`CREATE TABLE IF NOT EXISTS siparisler (id INTEGER PRIMARY KEY AUTOINCREMENT, kafe_id INTEGER DEFAULT 1, masa_id INTEGER NOT NULL, durum TEXT DEFAULT 'acik', ara_toplam REAL DEFAULT 0, iskonto_tutari REAL DEFAULT 0, iskonto_tipi TEXT DEFAULT 'tutar', toplam_tutar REAL DEFAULT 0, odeme_yontemi TEXT, nakit_tutar REAL DEFAULT 0, kart_tutar REAL DEFAULT 0, olusturma_tarihi DATETIME DEFAULT CURRENT_TIMESTAMP)`);
+  await dbRun(`CREATE TABLE IF NOT EXISTS siparis_detaylari (id INTEGER PRIMARY KEY AUTOINCREMENT, siparis_id INTEGER NOT NULL, urun_id INTEGER NOT NULL, adet INTEGER NOT NULL, birim_fiyat REAL NOT NULL, ikram INTEGER DEFAULT 0, not_metni TEXT DEFAULT '')`);
+
   let demoKafe = await dbGet('SELECT * FROM kafeler ORDER BY id ASC LIMIT 1');
   if (!demoKafe) {
     const d = new Date();
     d.setFullYear(d.getFullYear() + 1);
-    const ins = await dbRun(
-      `INSERT INTO kafeler (ad, durum, bitis_tarihi) VALUES ('Demo Kafe', 'aktif', ?)`,
-      [d.toISOString().slice(0, 10)]
-    );
+    const ins = await dbRun(`INSERT INTO kafeler (ad, durum, bitis_tarihi) VALUES ('Demo Kafe', 'aktif', ?)`, [d.toISOString().slice(0, 10)]);
     demoKafe = { id: ins.lastID };
   }
 
-  // Super Admin
-  await dbRun(
-    `INSERT OR IGNORE INTO kullanicilar (kafe_id, ad, email, sifre_hash, rol) VALUES (NULL, 'Süper Admin', 'admin@sistem.com', ?, 'superadmin')`,
-    [hashSifre('KafeAdmin2026!xR9')]
-  );
-  // Demo Kafe kullanicisi
-  await dbRun(
-    `INSERT OR IGNORE INTO kullanicilar (kafe_id, ad, email, sifre_hash, rol) VALUES (?, 'Demo Kafe Kasa', 'demo@kafe.com', ?, 'kafe')`,
-    [demoKafe.id, hashSifre('DemoKafe2026!mZ4')]
-  );
+  await dbRun(`INSERT OR IGNORE INTO kullanicilar (kafe_id, ad, email, sifre_hash, rol) VALUES (NULL, 'Süper Admin', 'admin@sistem.com', ?, 'superadmin')`, [hashSifre('KafeAdmin2026!xR9')]);
+  await dbRun(`INSERT OR IGNORE INTO kullanicilar (kafe_id, ad, email, sifre_hash, rol) VALUES (?, 'Demo Kafe Kasa', 'demo@kafe.com', ?, 'kafe')`, [demoKafe.id, hashSifre('DemoKafe2026!mZ4')]);
 
-  // Masalari 20'ye tamamla
-  const masaRows = await dbAll('SELECT masa_no FROM masalar WHERE kafe_id = ?', [demoKafe.id]);
-  const mevcutlar = new Set(masaRows.map(m => m.masa_no));
-  for (let i = 1; i <= VARSAYILAN_MASA_SAYISI; i++) {
-    const ad = `Masa ${i}`;
-    if (!mevcutlar.has(ad)) {
-      await dbRun(`INSERT INTO masalar (kafe_id, masa_no, durum) VALUES (?, ?, 'bos')`, [demoKafe.id, ad]);
-    }
-  }
-
-  // 8 ornek urun
-  const urunSayi = await dbGet('SELECT COUNT(*) AS count FROM urunler WHERE kafe_id = ?', [demoKafe.id]);
-  if (!urunSayi || urunSayi.count === 0) {
-    const ornekUrunler = [
-      ['Sıcak İçecekler', 'Türk Kahvesi', 'Geleneksel köz tadında', 65],
-      ['Sıcak İçecekler', 'Latte', 'Yumuşak içimli sütlü espresso', 110],
-      ['Sıcak İçecekler', 'Americano', 'Sade ve yoğun espresso', 95],
-      ['Soğuk İçecekler', 'Iced Latte', 'Buzlu sütlü espresso', 120],
-      ['Soğuk İçecekler', 'Iced Americano', 'Ferahlatıcı buzlu kahve', 105],
-      ['Tatlılar', 'San Sebastian Cheesecake', 'Belçika çikolatası soslu', 185],
-      ['Tatlılar', 'Tiramisu', 'Taze mascarpone kremalı', 165],
-      ['Yiyecekler', 'Karışık Tost', 'Kaşarlı, sucuklu, çıtır', 135]
-    ];
-    for (const [kat, ad, acik, fiyat] of ornekUrunler) {
-      await dbRun(
-        `INSERT INTO urunler (kafe_id, kategori, ad, aciklama, fiyat, resim_url, aktif) VALUES (?, ?, ?, ?, ?, ?, 1)`,
-        [demoKafe.id, kat, ad, acik, fiyat, VARSAYILAN_RESIMLER[ad] || GENEL_RESIM]
-      );
-    }
-  }
-  
-  // Sifre guncelleme (guclu sifreler)
+  // Guclu sifreleri senkronize tut
   await dbRun(`UPDATE kullanicilar SET sifre_hash = ? WHERE email = 'admin@sistem.com'`, [hashSifre('KafeAdmin2026!xR9')]);
   await dbRun(`UPDATE kullanicilar SET sifre_hash = ? WHERE email = 'demo@kafe.com'`, [hashSifre('DemoKafe2026!mZ4')]);
-  console.log('SQLite veritabani hazir: 20 masa ve 8 gorselli urun yuklendi.');
+
+  await masalariTamamla(demoKafe.id, VARSAYILAN_MASA_SAYISI);
+
+  const urunSayi = await dbGet('SELECT COUNT(*) AS count FROM urunler WHERE kafe_id = ?', [demoKafe.id]);
+  if (!urunSayi || urunSayi.count === 0) {
+    await ornekUrunleriEkle(demoKafe.id);
+  }
+  console.log('SQLite tam surum hazir: Admin + Urun Yonetimi + Gun Sonu + 20 Masa aktif.');
 }
 
 initDb().catch(err => console.error('DB baslatma hatasi:', err));
 
 app.get('/', (req, res) => res.redirect('/login.html'));
 
-function getAuth(req) {
+async function getAuth(req) {
   const h = req.headers.authorization || '';
   const token = h.startsWith('Bearer ') ? h.slice(7) : null;
-  return token ? (sessions.get(token) || null) : null;
+  if (!token) return null;
+  if (sessions.has(token)) return sessions.get(token);
+  const row = await dbGet('SELECT user_json FROM oturumlar WHERE token = ?', [token]);
+  if (!row) return null;
+  try {
+    const user = JSON.parse(row.user_json);
+    sessions.set(token, user);
+    return user;
+  } catch {
+    return null;
+  }
 }
 
 async function kafeAuth(req, res, next) {
-  const user = getAuth(req);
+  const user = await getAuth(req);
   if (!user || user.rol !== 'kafe') return res.status(401).json({ error: 'Oturum gerekli.' });
   const kafe = await dbGet('SELECT * FROM kafeler WHERE id = ?', [user.kafe_id]);
   if (!kafe) return res.status(403).json({ error: 'Kafe bulunamadı.' });
+  const bugun = new Date().toISOString().slice(0, 10);
+  if (kafe.durum !== 'aktif' || kafe.bitis_tarihi < bugun) {
+    return res.status(403).json({ error: 'Abonelik süreniz dolmuş veya hesabınız askıya alınmış.' });
+  }
   req.user = user;
   req.kafe = kafe;
   next();
 }
 
-function adminAuth(req, res, next) {
-  const user = getAuth(req);
+async function adminAuth(req, res, next) {
+  const user = await getAuth(req);
   if (!user || user.rol !== 'superadmin') return res.status(401).json({ error: 'Süper Admin yetkisi gerekli.' });
   req.user = user;
   next();
 }
 
+// --- GIRIS / CIKIS ---
 app.post('/api/auth/login', async (req, res) => {
   const { email = '', sifre = '' } = req.body;
   const user = await dbGet('SELECT * FROM kullanicilar WHERE email = ?', [email.trim().toLowerCase()]);
@@ -226,21 +174,116 @@ app.post('/api/auth/login', async (req, res) => {
   }
   if (user.rol === 'kafe') {
     const kafe = await dbGet('SELECT * FROM kafeler WHERE id = ?', [user.kafe_id]);
+    if (!kafe) return res.status(403).json({ error: 'Kafe bulunamadı.' });
+    const bugun = new Date().toISOString().slice(0, 10);
+    if (kafe.durum !== 'aktif' || kafe.bitis_tarihi < bugun) {
+      return res.status(403).json({ error: `Abonelik aktif değil (Durum: ${kafe.durum}, Bitiş: ${kafe.bitis_tarihi}).` });
+    }
     const token = tokenUret();
-    sessions.set(token, { id: user.id, kafe_id: user.kafe_id, ad: user.ad, rol: user.rol, kafe_adi: kafe.ad });
-    res.json({ token, rol: user.rol, ad: user.ad, kafe_id: user.kafe_id, kafe_adi: kafe.ad });
+    const sessionData = { id: user.id, kafe_id: user.kafe_id, ad: user.ad, rol: user.rol, kafe_adi: kafe.ad };
+    sessions.set(token, sessionData);
+    await dbRun('INSERT OR REPLACE INTO oturumlar (token, user_json) VALUES (?, ?)', [token, JSON.stringify(sessionData)]);
+    res.json({ token, ...sessionData, bitis_tarihi: kafe.bitis_tarihi });
   } else {
     const token = tokenUret();
-    sessions.set(token, { id: user.id, kafe_id: null, ad: user.ad, rol: user.rol });
-    res.json({ token, rol: user.rol, ad: user.ad });
+    const sessionData = { id: user.id, kafe_id: null, ad: user.ad, rol: user.rol };
+    sessions.set(token, sessionData);
+    await dbRun('INSERT OR REPLACE INTO oturumlar (token, user_json) VALUES (?, ?)', [token, JSON.stringify(sessionData)]);
+    res.json({ token, ...sessionData });
   }
 });
 
-// Public QR Menu
+app.post('/api/auth/logout', async (req, res) => {
+  const h = req.headers.authorization || '';
+  const token = h.startsWith('Bearer ') ? h.slice(7) : null;
+  if (token) {
+    sessions.delete(token);
+    await dbRun('DELETE FROM oturumlar WHERE token = ?', [token]);
+  }
+  res.json({ success: true });
+});
+
+// --- SUPER ADMIN API ---
+app.get('/api/admin/ozet', adminAuth, async (req, res) => {
+  const bugun = new Date().toISOString().slice(0, 10);
+  const kafeler = await dbAll('SELECT id, durum, bitis_tarihi FROM kafeler');
+  const m = await dbGet('SELECT COUNT(*) AS count FROM masalar');
+  const u = await dbGet('SELECT COUNT(*) AS count FROM urunler WHERE aktif = 1');
+  const aktifSayi = kafeler.filter(k => k.durum === 'aktif' && k.bitis_tarihi >= bugun).length;
+  res.json({
+    toplam_kafe: kafeler.length,
+    aktif_kafe: aktifSayi,
+    pasif_kafe: kafeler.length - aktifSayi,
+    toplam_masa: Number(m.count || 0),
+    toplam_urun: Number(u.count || 0)
+  });
+});
+
+app.get('/api/admin/kafeler', adminAuth, async (req, res) => {
+  const rows = await dbAll(`SELECT k.*, u.email FROM kafeler k LEFT JOIN kullanicilar u ON u.kafe_id = k.id AND u.rol = 'kafe' ORDER BY k.id DESC`);
+  res.json(rows);
+});
+
+app.post('/api/admin/kafeler', adminAuth, async (req, res) => {
+  const { ad, email, sifre, bitis_tarihi } = req.body;
+  if (!ad || !email || !sifre || !bitis_tarihi) return res.status(400).json({ error: 'Tüm alanlar zorunludur.' });
+  try {
+    const ins = await dbRun(`INSERT INTO kafeler (ad, durum, bitis_tarihi) VALUES (?, 'aktif', ?)`, [ad.trim(), bitis_tarihi]);
+    const kafeId = ins.lastID;
+    await dbRun(
+      `INSERT INTO kullanicilar (kafe_id, ad, email, sifre_hash, rol) VALUES (?, ?, ?, ?, 'kafe')`,
+      [kafeId, ad.trim() + ' Kasa', email.trim().toLowerCase(), hashSifre(sifre)]
+    );
+    await masalariTamamla(kafeId, VARSAYILAN_MASA_SAYISI);
+    res.json({ success: true, kafe_id: kafeId });
+  } catch (err) {
+    res.status(500).json({ error: err.message.includes('UNIQUE') ? 'Bu e-posta zaten kayıtlı.' : err.message });
+  }
+});
+
+app.put('/api/admin/kafeler/:id', adminAuth, async (req, res) => {
+  const { durum, bitis_tarihi } = req.body;
+  await dbRun(`UPDATE kafeler SET durum = ?, bitis_tarihi = ? WHERE id = ?`, [durum, bitis_tarihi, req.params.id]);
+  res.json({ success: true });
+});
+
+app.put('/api/admin/kafeler/:id/sifre', adminAuth, async (req, res) => {
+  const { yeni_sifre = '' } = req.body;
+  if (yeni_sifre.trim().length < 4) return res.status(400).json({ error: 'Şifre en az 4 karakter olmalı.' });
+  await dbRun(`UPDATE kullanicilar SET sifre_hash = ? WHERE kafe_id = ? AND rol = 'kafe'`, [hashSifre(yeni_sifre.trim()), req.params.id]);
+  res.json({ success: true });
+});
+
+app.put('/api/admin/kafeler/:id/masalar', adminAuth, async (req, res) => {
+  const hedef = Math.min(Math.max(Number(req.body.masa_sayisi) || 20, 1), 200);
+  await masalariTamamla(Number(req.params.id), hedef);
+  res.json({ success: true, masa_sayisi: hedef });
+});
+
+app.post('/api/admin/kafeler/:id/ornek-urunler', adminAuth, async (req, res) => {
+  await ornekUrunleriEkle(Number(req.params.id));
+  res.json({ success: true });
+});
+
+app.delete('/api/admin/kafeler/:id', adminAuth, async (req, res) => {
+  const id = req.params.id;
+  await dbRun('DELETE FROM kullanicilar WHERE kafe_id = ?', [id]);
+  await dbRun('DELETE FROM masalar WHERE kafe_id = ?', [id]);
+  await dbRun('DELETE FROM urunler WHERE kafe_id = ?', [id]);
+  await dbRun('DELETE FROM siparisler WHERE kafe_id = ?', [id]);
+  await dbRun('DELETE FROM kafeler WHERE id = ?', [id]);
+  res.json({ success: true });
+});
+
+// --- PUBLIC QR MENU ---
 app.get('/api/public/menu/:kafeId', async (req, res) => {
   const kafeId = Number(req.params.kafeId) || 1;
   const kafe = await dbGet('SELECT id, ad, durum, bitis_tarihi FROM kafeler WHERE id = ?', [kafeId]);
   if (!kafe) return res.status(404).json({ error: 'Kafe bulunamadı.' });
+  const bugun = new Date().toISOString().slice(0, 10);
+  if (kafe.durum !== 'aktif' || kafe.bitis_tarihi < bugun) {
+    return res.status(403).json({ error: 'Bu kafenin dijital menüsü şu an aktif değil.' });
+  }
   const urunler = await dbAll('SELECT * FROM urunler WHERE kafe_id = ? AND aktif = 1 ORDER BY kategori, ad', [kafeId]);
   res.json({
     kafe_adi: kafe.ad,
@@ -252,7 +295,7 @@ app.get('/api/public/menu/:kafeId', async (req, res) => {
   });
 });
 
-// Toplam hesaplama
+// --- TOPLAM HESAPLAMA ---
 async function toplamHesapla(siparisId, masaId, kafeId) {
   const sip = await dbGet('SELECT * FROM siparisler WHERE id = ? AND kafe_id = ?', [siparisId, kafeId]);
   if (!sip) return null;
@@ -273,9 +316,13 @@ async function toplamHesapla(siparisId, masaId, kafeId) {
   return { ara_toplam: ara, iskonto_tutari: isk, toplam_tutar: top, siparis_id: siparisId };
 }
 
-// Kafe Urunler
+// --- URUN YONETIMI ---
 app.get('/api/urunler', kafeAuth, async (req, res) => {
-  const rows = await dbAll('SELECT * FROM urunler WHERE kafe_id = ? AND aktif = 1 ORDER BY kategori, ad', [req.kafe.id]);
+  const hepsi = req.query.hepsi === '1';
+  const sql = hepsi
+    ? 'SELECT * FROM urunler WHERE kafe_id = ? ORDER BY kategori, ad'
+    : 'SELECT * FROM urunler WHERE kafe_id = ? AND aktif = 1 ORDER BY kategori, ad';
+  const rows = await dbAll(sql, [req.kafe.id]);
   res.json(rows.map(u => ({
     ...u,
     fiyat: Number(u.fiyat),
@@ -283,7 +330,33 @@ app.get('/api/urunler', kafeAuth, async (req, res) => {
   })));
 });
 
-// Masalar
+app.post('/api/urunler', kafeAuth, async (req, res) => {
+  const { kategori, ad, aciklama = '', fiyat, resim_url = '' } = req.body;
+  if (!kategori || !ad || isNaN(Number(fiyat))) return res.status(400).json({ error: 'Geçersiz veri.' });
+  const img = resim_url.trim() || VARSAYILAN_RESIMLER[ad.trim()] || GENEL_RESIM;
+  const ins = await dbRun(
+    'INSERT INTO urunler (kafe_id, kategori, ad, aciklama, fiyat, resim_url, aktif) VALUES (?, ?, ?, ?, ?, ?, 1)',
+    [req.kafe.id, kategori.trim(), ad.trim(), aciklama.trim(), Number(fiyat), img]
+  );
+  res.json({ success: true, id: ins.lastID });
+});
+
+app.put('/api/urunler/:id', kafeAuth, async (req, res) => {
+  const { kategori, ad, aciklama = '', fiyat, resim_url = '', aktif = 1 } = req.body;
+  const img = resim_url.trim() || VARSAYILAN_RESIMLER[ad.trim()] || GENEL_RESIM;
+  await dbRun(
+    'UPDATE urunler SET kategori = ?, ad = ?, aciklama = ?, fiyat = ?, resim_url = ?, aktif = ? WHERE id = ? AND kafe_id = ?',
+    [kategori.trim(), ad.trim(), aciklama.trim(), Number(fiyat), img, aktif ? 1 : 0, req.params.id, req.kafe.id]
+  );
+  res.json({ success: true });
+});
+
+app.delete('/api/urunler/:id', kafeAuth, async (req, res) => {
+  await dbRun('UPDATE urunler SET aktif = 0 WHERE id = ? AND kafe_id = ?', [req.params.id, req.kafe.id]);
+  res.json({ success: true });
+});
+
+// --- MASALAR & SIPARIS ---
 app.get('/api/masalar', kafeAuth, async (req, res) => {
   const rows = await dbAll(
     `SELECT m.*, s.id AS aktif_siparis_id, COALESCE(s.toplam_tutar, 0) AS toplam_tutar
@@ -360,6 +433,22 @@ app.delete('/api/siparis/kalem/:kalemId', kafeAuth, async (req, res) => {
   res.json({ success: true, ...data });
 });
 
+app.post('/api/siparis/iskonto', kafeAuth, async (req, res) => {
+  const { masa_id, tip = 'tutar', deger = 0 } = req.body;
+  const sip = await dbGet(`SELECT * FROM siparisler WHERE masa_id = ? AND kafe_id = ? AND durum = 'acik'`, [masa_id, req.kafe.id]);
+  if (!sip) return res.status(404).json({ error: 'Açık sipariş yok.' });
+  const row = await dbGet(
+    `SELECT COALESCE(SUM(CASE WHEN COALESCE(ikram,0)=1 THEN 0 ELSE adet*birim_fiyat END),0) AS ara_toplam FROM siparis_detaylari WHERE siparis_id = ?`,
+    [sip.id]
+  );
+  const ara = Number(row.ara_toplam || 0);
+  const val = Math.max(0, Number(deger || 0));
+  const isk = Math.min(tip === 'yuzde' ? (ara * Math.min(val, 100)) / 100 : val, ara);
+  await dbRun('UPDATE siparisler SET iskonto_tutari = ?, iskonto_tipi = ? WHERE id = ?', [isk, tip, sip.id]);
+  const data = await toplamHesapla(sip.id, masa_id, req.kafe.id);
+  res.json({ success: true, ...data });
+});
+
 app.post('/api/siparis/kapat', kafeAuth, async (req, res) => {
   const { masa_id, odeme_yontemi, nakit_tutar = 0, kart_tutar = 0 } = req.body;
   const sip = await dbGet(`SELECT * FROM siparisler WHERE masa_id = ? AND kafe_id = ? AND durum = 'acik'`, [masa_id, req.kafe.id]);
@@ -383,12 +472,27 @@ app.post('/api/siparis/kapat', kafeAuth, async (req, res) => {
   res.json({ success: true });
 });
 
-// Admin basit endpoint
-app.get('/api/admin/kafeler', adminAuth, async (req, res) => {
-  const rows = await dbAll(`SELECT k.*, u.email FROM kafeler k LEFT JOIN kullanicilar u ON u.kafe_id = k.id AND u.rol = 'kafe' ORDER BY k.id DESC`);
-  res.json(rows);
+// --- GUN SONU RAPORU ---
+app.get('/api/rapor/gunluk', kafeAuth, async (req, res) => {
+  const row = await dbGet(
+    `SELECT
+       COUNT(*) AS adisyon_sayisi,
+       COALESCE(SUM(CASE WHEN nakit_tutar > 0 OR kart_tutar > 0 THEN nakit_tutar WHEN odeme_yontemi = 'nakit' THEN toplam_tutar ELSE 0 END), 0) AS toplam_nakit,
+       COALESCE(SUM(CASE WHEN nakit_tutar > 0 OR kart_tutar > 0 THEN kart_tutar WHEN odeme_yontemi = 'kart' THEN toplam_tutar ELSE 0 END), 0) AS toplam_kart,
+       COALESCE(SUM(iskonto_tutari), 0) AS toplam_iskonto,
+       COALESCE(SUM(toplam_tutar), 0) AS genel_toplam
+     FROM siparisler
+     WHERE kafe_id = ? AND durum = 'kapali' AND DATE(olusturma_tarihi) = DATE('now')`,
+    [req.kafe.id]
+  );
+  res.json({
+    adisyon_sayisi: Number(row.adisyon_sayisi || 0),
+    toplam_nakit: Number(row.toplam_nakit || 0),
+    toplam_kart: Number(row.toplam_kart || 0),
+    toplam_iskonto: Number(row.toplam_iskonto || 0),
+    genel_toplam: Number(row.genel_toplam || 0)
+  });
 });
 
 app.use(express.static(path.join(__dirname, 'public')));
 app.listen(PORT, () => console.log(`Sunucu calisiyor -> http://localhost:${PORT}`));
-

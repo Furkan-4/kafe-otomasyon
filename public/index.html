@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kafe Otomasyon — Kasa & POS</title>
+  <title>Kafe Otomasyon — Kasa & Yönetim</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #f1f5f9; color: #0f172a; }
@@ -17,37 +17,29 @@
       border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer;
       font-weight: 600; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
     }
+    .btn-tab { background: #1e293b; color: #e2e8f0; }
+    .btn-tab.active { background: #2563eb; color: #fff; }
     .btn-light { background: #e2e8f0; color: #0f172a; }
     .btn-primary { background: #2563eb; color: #fff; }
     .btn-ok { background: #16a34a; color: #fff; }
     .btn-warn { background: #d97706; color: #fff; }
     .btn-danger { background: #dc2626; color: #fff; }
 
-    .layout {
-      max-width: 1400px; margin: 16px auto; padding: 0 14px;
-      display: grid; grid-template-columns: 1fr 370px; gap: 16px;
-    }
+    .wrap { max-width: 1400px; margin: 16px auto; padding: 0 14px; }
+    .layout { display: grid; grid-template-columns: 1fr 370px; gap: 16px; }
     @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
-
     .card { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 2px 8px rgba(15,23,42,0.05); margin-bottom: 16px; }
     .card h2 { margin: 0 0 12px; font-size: 16px; }
 
     .masa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 10px; }
-    .masa {
-      border: 2px solid #e2e8f0; border-radius: 10px; padding: 10px 8px; text-align: center;
-      cursor: pointer; background: #fff; transition: 0.15s;
-    }
+    .masa { border: 2px solid #e2e8f0; border-radius: 10px; padding: 10px 8px; text-align: center; cursor: pointer; background: #fff; }
     .masa.dolu { background: #fef2f2; border-color: #ef4444; }
     .masa.secili { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.2); }
     .masa .ad { font-weight: 700; font-size: 14px; }
     .masa .tutar { font-size: 12px; color: #475569; margin-top: 4px; }
 
     .urun-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; }
-    .urun-card {
-      border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #fff;
-      cursor: pointer; display: flex; flex-direction: column; transition: transform 0.12s;
-    }
-    .urun-card:hover { transform: translateY(-2px); border-color: #2563eb; }
+    .urun-card { border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #fff; cursor: pointer; display: flex; flex-direction: column; }
     .urun-img-wrap { width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: #e2e8f0; }
     .urun-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .urun-info { padding: 10px; }
@@ -55,68 +47,104 @@
     .urun-info .ad { font-weight: 700; font-size: 14px; margin: 3px 0; }
     .urun-info .fiyat { font-weight: 800; color: #2563eb; font-size: 15px; }
 
-    .adisyon-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px; gap: 6px;
-    }
-    .toplam-box {
-      background: #f8fafc; padding: 12px; border-radius: 10px; margin: 12px 0;
-      display: flex; justify-content: space-between; font-size: 18px; font-weight: 800;
-    }
-    .odeme-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .parcali-box {
-      background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 12px; margin-top: 8px;
-    }
-    .parcali-box label { font-size: 12px; font-weight: 600; display: block; margin-bottom: 4px; }
-    .parcali-box input { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 8px; font-size: 14px; }
+    .adisyon-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px; gap: 6px; }
+    .toplam-box { background: #f8fafc; padding: 12px; border-radius: 10px; margin: 12px 0; display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; }
+    .odeme-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .parcali-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 12px; margin-top: 8px; }
+    input, select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-bottom: 8px; }
+    label { font-size: 12px; font-weight: 600; color: #475569; display: block; margin-bottom: 4px; }
+
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+    .stat-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; }
+    .stat-card .lbl { font-size: 12px; color: #64748b; font-weight: 600; text-transform: uppercase; }
+    .stat-card .val { font-size: 26px; font-weight: 800; margin-top: 6px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; font-size: 14px; }
   </style>
 </head>
 <body>
   <div class="topbar">
     <h1 id="kafeBaslik">☕ Kafe Otomasyon</h1>
     <div class="nav-btns">
+      <button class="btn btn-tab active" id="tabBtnKasa" onclick="sekmeAc('kasa')">🪑 Masalar & Kasa</button>
+      <button class="btn btn-tab" id="tabBtnUrun" onclick="sekmeAc('urun')">📦 Ürün Yönetimi</button>
+      <button class="btn btn-tab" id="tabBtnRapor" onclick="sekmeAc('rapor')">📊 Gün Sonu</button>
       <a href="/menu.html?kafe=1" target="_blank" class="btn btn-light">📱 QR Menü</a>
-      <a href="/qr-kodlar.html" class="btn btn-light">🖨️ Masa QR Kodları</a>
+      <a href="/qr-kodlar.html" class="btn btn-light">🖨️ Masa QR</a>
       <button onclick="cikis()" class="btn btn-danger">Çıkış</button>
     </div>
   </div>
 
-  <div class="layout">
-    <div>
-      <div class="card">
-        <h2>🪑 Masalar (20 Masa)</h2>
-        <div class="masa-grid" id="masaGrid">Yükleniyor...</div>
+  <div class="wrap">
+    <!-- SEKME 1: KASA -->
+    <div id="tabKasa" class="layout">
+      <div>
+        <div class="card">
+          <h2>🪑 Masalar (20 Masa)</h2>
+          <div class="masa-grid" id="masaGrid">Yükleniyor...</div>
+        </div>
+        <div class="card">
+          <h2>📋 Ürünler</h2>
+          <div class="urun-grid" id="urunGrid">Yükleniyor...</div>
+        </div>
       </div>
 
-      <div class="card">
-        <h2>📋 Ürünler</h2>
-        <div class="urun-grid" id="urunGrid">Yükleniyor...</div>
+      <div>
+        <div class="card" style="position: sticky; top: 16px;">
+          <h2 id="seciliMasaBaslik">Masa Seçin</h2>
+          <div id="adisyonList"><p style="color:#64748b;font-size:14px;">Soldan bir masa seçin.</p></div>
+          <div style="margin-top:10px;display:flex;gap:6px;">
+            <input type="number" id="iskontoInput" placeholder="İskonto (₺)" style="margin:0;" />
+            <button class="btn btn-light" onclick="iskontoUygula()">Uygula</button>
+          </div>
+          <div class="toplam-box"><span>Toplam</span><span id="toplamTutar">0.00 ₺</span></div>
+          <div class="odeme-btns">
+            <button class="btn btn-ok" onclick="odemeAl('nakit')">💵 Nakit</button>
+            <button class="btn btn-primary" onclick="odemeAl('kart')">💳 Kart</button>
+          </div>
+          <button class="btn btn-warn" style="width:100%;justify-content:center;" onclick="parcaliAc()">➗ Bölerek / Parçalı Ödeme</button>
+          <button class="btn btn-light" style="width:100%;justify-content:center;margin-top:8px;" onclick="fisYazdir()">🖨️ Fiş Yazdır</button>
+
+          <div class="parcali-box" id="parcaliBox" style="display:none;">
+            <label>Nakit Tutar (₺)</label>
+            <input type="number" id="nakitInput" step="0.01" min="0" value="0" />
+            <label>Kart Tutar (₺)</label>
+            <input type="number" id="kartInput" step="0.01" min="0" value="0" />
+            <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="parcaliOde()">Ödemeyi Tamamla</button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div>
-      <div class="card" style="position: sticky; top: 16px;">
-        <h2 id="seciliMasaBaslik">Masa Seçin</h2>
-        <div id="adisyonList"><p style="color:#64748b;font-size:14px;">Sipariş görmek veya eklemek için soldan bir masa seçin.</p></div>
-        <div class="toplam-box">
-          <span>Toplam</span>
-          <span id="toplamTutar">0.00 ₺</span>
-        </div>
+    <!-- SEKME 2: URUN YONETIMI -->
+    <div id="tabUrun" style="display:none;">
+      <div class="card">
+        <h2>➕ Yeni Ürün Ekle</h2>
+        <form id="urunForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;">
+          <div><label>Kategori</label><input id="uKat" required placeholder="Örn: Sıcak İçecekler" /></div>
+          <div><label>Ürün Adı</label><input id="uAd" required placeholder="Örn: Mocha" /></div>
+          <div><label>Fiyat (₺)</label><input id="uFiyat" type="number" step="0.01" required placeholder="120" /></div>
+          <div><label>Görsel Linki (opsiyonel)</label><input id="uResim" placeholder="https://..." /></div>
+          <div><button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:10px;">Ekle</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>📦 Mevcut Ürünler</h2>
+        <table>
+          <thead><tr><th>Kategori</th><th>Ürün</th><th>Fiyat</th><th>İşlem</th></tr></thead>
+          <tbody id="urunYonetimTablo"></tbody>
+        </table>
+      </div>
+    </div>
 
-        <div class="odeme-btns">
-          <button class="btn btn-ok" onclick="odemeAl('nakit')">💵 Nakit</button>
-          <button class="btn btn-primary" onclick="odemeAl('kart')">💳 Kart</button>
-        </div>
-        <button class="btn btn-warn" style="width:100%;justify-content:center;" onclick="parcaliAc()">➗ Bölerek / Parçalı Ödeme</button>
-        <button class="btn btn-light" style="width:100%;justify-content:center;margin-top:8px;" onclick="fisYazdir()">🖨️ Fiş Yazdır</button>
-
-        <div class="parcali-box" id="parcaliBox" style="display:none;">
-          <label>Nakit Tutar (₺)</label>
-          <input type="number" id="nakitInput" step="0.01" min="0" value="0" />
-          <label>Kart Tutar (₺)</label>
-          <input type="number" id="kartInput" step="0.01" min="0" value="0" />
-          <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="parcaliOde()">Bölerek Ödemeyi Tamamla</button>
-        </div>
+    <!-- SEKME 3: GUN SONU RAPORU -->
+    <div id="tabRapor" style="display:none;">
+      <div class="stats">
+        <div class="stat-card"><div class="lbl">Bugünkü Adisyon</div><div class="val" id="rAdisyon">0</div></div>
+        <div class="stat-card"><div class="lbl">Nakit Toplam</div><div class="val" id="rNakit" style="color:#16a34a;">0.00 ₺</div></div>
+        <div class="stat-card"><div class="lbl">Kart Toplam</div><div class="val" id="rKart" style="color:#2563eb;">0.00 ₺</div></div>
+        <div class="stat-card"><div class="lbl">Toplam İskonto</div><div class="val" id="rIskonto" style="color:#d97706;">0.00 ₺</div></div>
+        <div class="stat-card"><div class="lbl">Genel Ciro</div><div class="val" id="rToplam">0.00 ₺</div></div>
       </div>
     </div>
   </div>
@@ -134,6 +162,15 @@
         ...opts,
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token, ...(opts.headers || {}) }
       });
+    }
+
+    function sekmeAc(ad) {
+      ['kasa','urun','rapor'].forEach(t => {
+        document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).style.display = (t === ad ? (t === 'kasa' ? 'grid' : 'block') : 'none');
+        document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === ad);
+      });
+      if (ad === 'rapor') raporYukle();
+      if (ad === 'urun') urunYonetimYukle();
     }
 
     async function masalariYukle() {
@@ -164,6 +201,52 @@
       `).join('');
     }
 
+    async function urunYonetimYukle() {
+      const r = await api('/api/urunler');
+      const urunler = await r.json();
+      document.getElementById('urunYonetimTablo').innerHTML = urunler.map(u => `
+        <tr>
+          <td>${u.kategori}</td>
+          <td><strong>${u.ad}</strong></td>
+          <td>${Number(u.fiyat).toFixed(2)} ₺</td>
+          <td><button class="btn btn-danger" onclick="urunSil(${u.id})">Sil</button></td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('urunForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await api('/api/urunler', {
+        method: 'POST',
+        body: JSON.stringify({
+          kategori: document.getElementById('uKat').value,
+          ad: document.getElementById('uAd').value,
+          fiyat: Number(document.getElementById('uFiyat').value),
+          resim_url: document.getElementById('uResim').value
+        })
+      });
+      e.target.reset();
+      urunleriYukle();
+      urunYonetimYukle();
+    });
+
+    async function urunSil(id) {
+      if (!confirm('Ürünü kaldırmak istiyor musunuz?')) return;
+      await api(`/api/urunler/${id}`, { method: 'DELETE' });
+      urunleriYukle();
+      urunYonetimYukle();
+    }
+
+    async function raporYukle() {
+      const r = await api('/api/rapor/gunluk');
+      const d = await r.json();
+      document.getElementById('rAdisyon').textContent = d.adisyon_sayisi;
+      document.getElementById('rNakit').textContent = Number(d.toplam_nakit).toFixed(2) + ' ₺';
+      document.getElementById('rKart').textContent = Number(d.toplam_kart).toFixed(2) + ' ₺';
+      document.getElementById('rIskonto').textContent = Number(d.toplam_iskonto).toFixed(2) + ' ₺';
+      document.getElementById('rToplam').textContent = Number(d.genel_toplam).toFixed(2) + ' ₺';
+    }
+
     async function masaSec(id, ad) {
       seciliMasa = { id, ad };
       document.getElementById('seciliMasaBaslik').textContent = ad + ' — Adisyon';
@@ -178,7 +261,7 @@
       const data = await r.json();
       const box = document.getElementById('adisyonList');
       if (!data.siparis || !data.kalemler.length) {
-        box.innerHTML = '<p style="color:#64748b;font-size:14px;">Bu masada açık sipariş yok.</p>';
+        box.innerHTML = '<p style="color:#64748b;font-size:14px;">Açık sipariş yok.</p>';
         aktifToplam = 0;
         document.getElementById('toplamTutar').textContent = '0.00 ₺';
         return;
@@ -204,6 +287,14 @@
       await masalariYukle();
     }
 
+    async function iskontoUygula() {
+      if (!seciliMasa) return;
+      const val = Number(document.getElementById('iskontoInput').value || 0);
+      await api('/api/siparis/iskonto', { method: 'POST', body: JSON.stringify({ masa_id: seciliMasa.id, tip: 'tutar', deger: val }) });
+      await siparisYukle();
+      await masalariYukle();
+    }
+
     async function ikramToggle(id, ikram) {
       await api(`/api/siparis/kalem/${id}/ikram`, { method: 'PUT', body: JSON.stringify({ ikram }) });
       await siparisYukle();
@@ -219,11 +310,7 @@
     async function odemeAl(yontem) {
       if (!seciliMasa || aktifToplam <= 0) { alert('Açık sipariş yok.'); return; }
       const r = await api('/api/siparis/kapat', { method: 'POST', body: JSON.stringify({ masa_id: seciliMasa.id, odeme_yontemi: yontem }) });
-      if (r.ok) {
-        alert('Ödeme alındı!');
-        await siparisYukle();
-        await masalariYukle();
-      }
+      if (r.ok) { alert('Ödeme alındı!'); await siparisYukle(); await masalariYukle(); }
     }
 
     function parcaliAc() {
