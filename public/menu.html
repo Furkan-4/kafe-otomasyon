@@ -5,21 +5,65 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dijital QR Menü</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #f8fafc; color: #0f172a; padding-bottom: 40px; }
-    header { background: #0f172a; color: #fff; padding: 20px 16px; text-align: center; }
-    header h1 { margin: 0; font-size: 22px; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    body { margin: 0; background: #f8fafc; color: #0f172a; padding-bottom: 50px; }
+    header {
+      background: #0f172a; color: #fff; padding: 20px 16px 16px; text-align: center;
+    }
+    header h1 { margin: 0; font-size: 22px; font-weight: 800; }
     header p { margin: 4px 0 0; font-size: 13px; color: #cbd5e1; }
-    .container { max-width: 960px; margin: 18px auto; padding: 0 14px; }
-    .kat-baslik { font-size: 18px; font-weight: 800; margin: 22px 0 12px; border-left: 4px solid #2563eb; padding-left: 10px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
-    .card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 10px rgba(15,23,42,0.06); }
+
+    .kat-bar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e2e8f0;
+      padding: 10px 12px;
+      display: flex; gap: 8px; overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .kat-bar::-webkit-scrollbar { display: none; }
+    .kat-chip {
+      border: 1px solid #cbd5e1; background: #fff; color: #334155;
+      padding: 8px 15px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+    }
+    .kat-chip.active {
+      background: #0f172a; color: #fff; border-color: #0f172a;
+    }
+
+    .container { max-width: 960px; margin: 14px auto; padding: 0 14px; }
+    .kat-bolum { margin-top: 22px; scroll-margin-top: 68px; }
+    .kat-baslik {
+      font-size: 18px; font-weight: 800; margin: 0 0 12px;
+      border-left: 4px solid #2563eb; padding-left: 10px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .kat-sayi { font-size: 12px; color: #64748b; font-weight: 600; }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px;
+    }
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .info { padding: 10px !important; }
+      .info .ad { font-size: 14px !important; }
+      .info .acik { font-size: 12px !important; }
+      .info .fiyat { font-size: 15px !important; }
+    }
+    .card {
+      background: #fff; border-radius: 14px; overflow: hidden;
+      border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+      display: flex; flex-direction: column;
+    }
     .img-wrap { width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: #e2e8f0; }
     .img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .info { padding: 12px; }
-    .info .ad { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
-    .info .acik { font-size: 13px; color: #64748b; margin-bottom: 8px; }
+    .info { padding: 12px; display: flex; flex-direction: column; flex: 1; }
+    .info .ad { font-weight: 700; font-size: 15px; margin-bottom: 4px; color: #0f172a; }
+    .info .acik { font-size: 12.5px; color: #64748b; margin-bottom: 10px; flex: 1; line-height: 1.35; }
     .info .fiyat { font-size: 16px; font-weight: 800; color: #2563eb; }
+    .bos { text-align: center; color: #64748b; padding: 40px 16px; font-size: 14px; }
   </style>
 </head>
 <body>
@@ -27,38 +71,101 @@
     <h1 id="kafeAd">Dijital Menü</h1>
     <p id="masaBilgi">Hoş geldiniz</p>
   </header>
-  <div class="container" id="icerik">Yükleniyor...</div>
+
+  <nav class="kat-bar" id="katBar"></nav>
+
+  <main class="container" id="icerik">
+    <div class="bos">Menü yükleniyor...</div>
+  </main>
+
   <script>
     const params = new URLSearchParams(window.location.search);
     const kafeId = params.get('kafe') || '1';
     const masa = params.get('masa');
     if (masa) document.getElementById('masaBilgi').textContent = masa + ' — Hoş geldiniz';
 
-    async function yukle() {
-      const r = await fetch(`/api/public/menu/${kafeId}`);
-      const d = await r.json();
-      document.getElementById('kafeAd').textContent = d.kafe_adi || 'Dijital Menü';
-      const gruplar = {};
-      (d.urunler || []).forEach(u => {
-        if (!gruplar[u.kategori]) gruplar[u.kategori] = [];
-        gruplar[u.kategori].push(u);
+    let tumUrunler = [];
+    let gruplar = {};
+    let seciliKategori = 'Tümü';
+
+    function slugify(str) {
+      return 'kat-' + String(str).toLowerCase().replace(/[^a-z0-9ğüşıöç]+/gi, '-');
+    }
+
+    function kategoriSec(kat) {
+      seciliKategori = kat;
+      document.querySelectorAll('.kat-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.kat === kat);
       });
-      document.getElementById('icerik').innerHTML = Object.entries(gruplar).map(([kat, list]) => `
-        <div class="kat-baslik">${kat}</div>
-        <div class="grid">
-          ${list.map(u => `
-            <div class="card">
-              <div class="img-wrap"><img src="${u.resim_url}" alt="${u.ad}" /></div>
-              <div class="info">
-                <div class="ad">${u.ad}</div>
-                <div class="acik">${u.aciklama || ''}</div>
-                <div class="fiyat">${Number(u.fiyat).toFixed(2)} ₺</div>
+      if (kat === 'Tümü') {
+        renderMenu(gruplar);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        const tekGrup = {};
+        if (gruplar[kat]) tekGrup[kat] = gruplar[kat];
+        renderMenu(tekGrup);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function renderMenu(g) {
+      const entries = Object.entries(g);
+      if (!entries.length) {
+        document.getElementById('icerik').innerHTML = '<div class="bos">Bu kategoride ürün bulunamadı.</div>';
+        return;
+      }
+      document.getElementById('icerik').innerHTML = entries.map(([kat, list]) => `
+        <section class="kat-bolum" id="${slugify(kat)}">
+          <div class="kat-baslik">
+            <span>${kat}</span>
+            <span class="kat-sayi">${list.length} ürün</span>
+          </div>
+          <div class="grid">
+            ${list.map(u => `
+              <div class="card">
+                <div class="img-wrap"><img src="${u.resim_url}" alt="${u.ad}" loading="lazy" /></div>
+                <div class="info">
+                  <div class="ad">${u.ad}</div>
+                  <div class="acik">${u.aciklama || ''}</div>
+                  <div class="fiyat">${Number(u.fiyat).toFixed(2)} ₺</div>
+                </div>
               </div>
-            </div>
-          `).join('')}
-        </div>
+            `).join('')}
+          </div>
+        </section>
       `).join('');
     }
+
+    async function yukle() {
+      try {
+        const r = await fetch(`/api/public/menu/${kafeId}`);
+        const d = await r.json();
+        if (!r.ok) {
+          document.getElementById('icerik').innerHTML = `<div class="bos">${d.error || 'Menü şu an kullanılamıyor.'}</div>`;
+          return;
+        }
+        document.getElementById('kafeAd').textContent = d.kafe_adi || 'Dijital Menü';
+        tumUrunler = d.urunler || [];
+        gruplar = {};
+        tumUrunler.forEach(u => {
+          const k = (u.kategori || 'Diğer').trim();
+          if (!gruplar[k]) gruplar[k] = [];
+          gruplar[k].push(u);
+        });
+
+        const kategoriler = ['Tümü', ...Object.keys(gruplar)];
+        document.getElementById('katBar').innerHTML = kategoriler.map(kat => `
+          <button class="kat-chip ${kat === 'Tümü' ? 'active' : ''}" data-kat="${kat}" onclick="kategoriSec('${kat.replace(/'/g, "\\'")}')">
+            ${kat}
+          </button>
+        `).join('');
+
+        renderMenu(gruplar);
+      } catch (err) {
+        document.getElementById('icerik').innerHTML = '<div class="bos">Bağlantı hatası oluştu.</div>';
+      }
+    }
+
     yukle();
   </script>
 </body>
