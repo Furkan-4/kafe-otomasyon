@@ -3,134 +3,63 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kafe Dijital Menü</title>
+  <title>Dijital QR Menü</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
-    body { background: #f6f2ec; color: #231914; padding-bottom: 48px; }
-    .hero {
-      position: relative;
-      height: 230px;
-      background: linear-gradient(180deg, rgba(20,12,8,0.45), rgba(20,12,8,0.82)),
-                  url('https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;
-      display: flex; flex-direction: column; justify-content: center; align-items: center;
-      color: #fff; text-align: center; padding: 20px;
-      border-bottom-left-radius: 28px; border-bottom-right-radius: 28px;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.22);
-    }
-    .hero h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; }
-    .hero p { font-size: 0.92rem; color: #eadccf; margin-top: 8px; max-width: 440px; }
-    .container { max-width: 760px; margin: -24px auto 0; padding: 0 16px; position: relative; z-index: 2; }
-    .search-box {
-      width: 100%; padding: 14px 16px; border: 1px solid #e6ddd2; border-radius: 14px;
-      font-size: 0.96rem; background: #fff; box-shadow: 0 8px 20px rgba(35,25,20,0.1);
-      margin-bottom: 16px; outline: none;
-    }
-    .categories { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; }
-    .cat-btn {
-      background: #fff; border: 1px solid #e0d6ca; padding: 9px 16px; border-radius: 99px;
-      cursor: pointer; white-space: nowrap; font-size: 0.88rem; font-weight: 600; color: #3a2b22;
-    }
-    .cat-btn.active { background: #231914; color: #fff; border-color: #231914; }
-    .section-title { font-size: 1.2rem; font-weight: 800; margin: 22px 0 12px; color: #231914; display: flex; align-items: center; gap: 10px; }
-    .section-title::after { content: ''; flex: 1; height: 1px; background: #dfd5c8; }
-    .item-card {
-      background: #fff; border: 1px solid #ece4da; border-radius: 16px; overflow: hidden;
-      margin-bottom: 12px; display: flex; align-items: stretch;
-      box-shadow: 0 4px 14px rgba(35,25,20,0.06);
-    }
-    .item-img { width: 112px; min-width: 112px; object-fit: cover; background: #ebe3d8; }
-    .item-content { flex: 1; padding: 14px 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-    .item-info h3 { font-size: 1.04rem; font-weight: 700; margin-bottom: 4px; color: #231914; }
-    .item-info p { font-size: 0.86rem; color: #6e6056; line-height: 1.4; }
-    .item-price {
-      font-weight: 800; font-size: 1rem; color: #8c5228; background: #f6ede4;
-      padding: 6px 11px; border-radius: 10px; white-space: nowrap;
-    }
-    .note { text-align: center; font-size: 0.82rem; color: #7a6b60; margin-top: 28px; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f8fafc; color: #0f172a; padding-bottom: 40px; }
+    header { background: #0f172a; color: #fff; padding: 20px 16px; text-align: center; }
+    header h1 { margin: 0; font-size: 22px; }
+    header p { margin: 4px 0 0; font-size: 13px; color: #cbd5e1; }
+    .container { max-width: 960px; margin: 18px auto; padding: 0 14px; }
+    .kat-baslik { font-size: 18px; font-weight: 800; margin: 22px 0 12px; border-left: 4px solid #2563eb; padding-left: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 10px rgba(15,23,42,0.06); }
+    .img-wrap { width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: #e2e8f0; }
+    .img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .info { padding: 12px; }
+    .info .ad { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+    .info .acik { font-size: 13px; color: #64748b; margin-bottom: 8px; }
+    .info .fiyat { font-size: 16px; font-weight: 800; color: #2563eb; }
   </style>
 </head>
 <body>
-  <div class="hero">
-    <h1>☕ Kafe Dijital Menü</h1>
-    <p>Taze kavrulmuş kahveler ve günlük tatlılar. Siparişlerinizi kasaya veya garsona iletebilirsiniz.</p>
-  </div>
-
-  <div class="container">
-    <input type="text" id="searchInput" class="search-box" placeholder="Kahve, tatlı veya atıştırmalık ara..." />
-    <div id="categories" class="categories"></div>
-    <div id="menuList"></div>
-    <p class="note">Fiyatlarımıza KDV dahildir.</p>
-  </div>
-
+  <header>
+    <h1 id="kafeAd">Dijital Menü</h1>
+    <p id="masaBilgi">Hoş geldiniz</p>
+  </header>
+  <div class="container" id="icerik">Yükleniyor...</div>
   <script>
-    const YEDEK_IMG = 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80';
-    let tumUrunler = [];
-    let seciliKategori = 'Tümü';
+    const params = new URLSearchParams(window.location.search);
+    const kafeId = params.get('kafe') || '1';
+    const masa = params.get('masa');
+    if (masa) document.getElementById('masaBilgi').textContent = masa + ' — Hoş geldiniz';
 
     async function yukle() {
-      const params = new URLSearchParams(window.location.search);
-      const kafeId = params.get('kafe') || '1';
-      const res = await fetch('/api/public/menu/' + kafeId);
-      const data = await res.json();
-      if (!res.ok) {
-        document.getElementById('menuList').innerHTML = '<p style="text-align:center;color:#b91c1c;margin-top:24px;font-weight:700;">' + (data.error || 'Menü yüklenemedi.') + '</p>';
-        return;
-      }
-      document.querySelector('.hero h1').textContent = '☕ ' + data.kafe_adi;
-      tumUrunler = data.urunler || [];
-      kategorileriCiz();
-      menuyuCiz();
-    }
-
-    function kategorileriCiz() {
-      const cats = ['Tümü', ...new Set(tumUrunler.map(u => u.kategori))];
-      document.getElementById('categories').innerHTML = cats.map(c =>
-        `<button class="cat-btn ${c === seciliKategori ? 'active' : ''}" onclick="kategoriSec('${c}')">${c}</button>`
-      ).join('');
-    }
-
-    function kategoriSec(kat) { seciliKategori = kat; kategorileriCiz(); menuyuCiz(); }
-
-    function menuyuCiz() {
-      const arama = document.getElementById('searchInput').value.toLowerCase().trim();
-      const filtreli = tumUrunler.filter(u =>
-        (seciliKategori === 'Tümü' || u.kategori === seciliKategori) &&
-        (u.ad.toLowerCase().includes(arama) || (u.aciklama || '').toLowerCase().includes(arama))
-      );
-
+      const r = await fetch(`/api/public/menu/${kafeId}`);
+      const d = await r.json();
+      document.getElementById('kafeAd').textContent = d.kafe_adi || 'Dijital Menü';
       const gruplar = {};
-      filtreli.forEach(u => {
+      (d.urunler || []).forEach(u => {
         if (!gruplar[u.kategori]) gruplar[u.kategori] = [];
         gruplar[u.kategori].push(u);
       });
-
-      const menuList = document.getElementById('menuList');
-      if (Object.keys(gruplar).length === 0) {
-        menuList.innerHTML = '<p style="text-align:center;color:#777;margin-top:24px;">Aradığınız ürün bulunamadı.</p>';
-        return;
-      }
-
-      menuList.innerHTML = Object.entries(gruplar).map(([kat, urunler]) => `
-        <h2 class="section-title">${kat}</h2>
-        ${urunler.map(u => `
-          <div class="item-card">
-            <img class="item-img" src="${u.resim_url || YEDEK_IMG}" alt="${u.ad}" onerror="this.src='${YEDEK_IMG}'" />
-            <div class="item-content">
-              <div class="item-info">
-                <h3>${u.ad}</h3>
-                <p>${u.aciklama || ''}</p>
+      document.getElementById('icerik').innerHTML = Object.entries(gruplar).map(([kat, list]) => `
+        <div class="kat-baslik">${kat}</div>
+        <div class="grid">
+          ${list.map(u => `
+            <div class="card">
+              <div class="img-wrap"><img src="${u.resim_url}" alt="${u.ad}" /></div>
+              <div class="info">
+                <div class="ad">${u.ad}</div>
+                <div class="acik">${u.aciklama || ''}</div>
+                <div class="fiyat">${Number(u.fiyat).toFixed(2)} ₺</div>
               </div>
-              <div class="item-price">${Number(u.fiyat).toFixed(2)} ₺</div>
             </div>
-          </div>
-        `).join('')}
+          `).join('')}
+        </div>
       `).join('');
     }
-
-    document.getElementById('searchInput').addEventListener('input', menuyuCiz);
     yukle();
   </script>
 </body>
 </html>
-
