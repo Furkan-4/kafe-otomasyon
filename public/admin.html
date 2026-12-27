@@ -232,7 +232,7 @@
             <td>${k.bitis_tarihi}</td>
             <td>
               <div class="actions">
-                <button class="btn ${k.durum === 'aktif' ? 'btn-warn' : 'btn-ok'}" onclick="durumDegistir(${k.id}, '${k.durum === 'aktif' ? 'pasif' : 'aktif'}', '${k.bitis_tarihi}')">
+                <button class="btn btn-primary" onclick="kafeyeGir(${k.id})">👁️ Kafeye Gir</button> <a class="btn btn-light" href="${menuLink}" target="_blank">📱 Menü</a> <button class="btn ${k.durum === 'aktif' ? 'btn-warn' : 'btn-ok'}" onclick="durumDegistir(${k.id}, '${k.durum === 'aktif' ? 'pasif' : 'aktif'}', '${k.bitis_tarihi}')">
                   ${k.durum === 'aktif' ? '⏸ Askıya Al' : '▶ Aktif Et'}
                 </button>
                 <button class="btn btn-light" onclick="sureUzat(${k.id}, '${k.bitis_tarihi}', 1)">+1 Ay</button>
@@ -334,6 +334,18 @@
       hepsiniYukle();
     }
 
+    
+    async function kafeyeGir(id) {
+      const r = await api(`/api/admin/kafeler/${id}/giris`, { method: 'POST' });
+      const d = await r.json();
+      if (!r.ok) { alert(d.error || 'Kafeye giriş yapılamadı.'); return; }
+      localStorage.setItem('admin_token_backup', token);
+      localStorage.setItem('token', d.token);
+      localStorage.setItem('rol', 'kafe');
+      localStorage.setItem('kafe_id', String(d.kafe_id));
+      localStorage.setItem('kafe_adi', d.kafe_adi);
+      window.location.href = '/index.html';
+    }
     function cikisYap() {
       localStorage.removeItem('token');
       window.location.href = '/login.html';
@@ -343,3 +355,4 @@
   </script>
 </body>
 </html>
+

@@ -494,5 +494,16 @@ app.get('/api/rapor/gunluk', kafeAuth, async (req, res) => {
   });
 });
 
+
+app.post('/api/admin/kafeler/:id/giris', adminAuth, async (req, res) => {
+  const kafe = await dbGet('SELECT * FROM kafeler WHERE id = ?', [req.params.id]);
+  if (!kafe) return res.status(404).json({ error: 'Kafe bulunamadı.' });
+  const token = tokenUret();
+  const sessionData = { id: req.user.id, kafe_id: kafe.id, ad: kafe.ad + ' (Admin Görünümü)', rol: 'kafe', kafe_adi: kafe.ad, admin_impersonate: true };
+  sessions.set(token, sessionData);
+  await dbRun('INSERT OR REPLACE INTO oturumlar (token, user_json) VALUES (?, ?)', [token, JSON.stringify(sessionData)]);
+  res.json({ token, ...sessionData });
+});
 app.use(express.static(path.join(__dirname, 'public')));
 app.listen(PORT, () => console.log(`Sunucu calisiyor -> http://localhost:${PORT}`));
+
