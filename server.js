@@ -126,6 +126,22 @@ async function initDb() {
   await dbRun(`UPDATE kullanicilar SET sifre_hash = ? WHERE email = 'admin@sistem.com'`, [hashSifre('KafeAdmin2026!xR9')]);
   await dbRun(`UPDATE kullanicilar SET sifre_hash = ? WHERE email = 'demo@kafe.com'`, [hashSifre('DemoKafe2026!mZ4')]);
 
+  // Ek kafeler yoksa olustur (Render'da da gorunsunler)
+  const ekKafeler = [
+    { ad: 'sokak_kafe', email: 'sokak123@sokak.com', sifre: 'Kafe2026!xA1', bitis: '2027-01-26' },
+    { ad: 'pattisseri', email: 'kpok@hjkl.com', sifre: 'Kafe2026!xA1', bitis: '2027-01-26' }
+  ];
+  for (const ek of ekKafeler) {
+    const varMi = await dbGet('SELECT id FROM kullanicilar WHERE email = ?', [ek.email]);
+    if (!varMi) {
+      const ins = await dbRun(`INSERT INTO kafeler (ad, durum, bitis_tarihi) VALUES (?, 'aktif', ?)`, [ek.ad, ek.bitis]);
+      await dbRun(
+        `INSERT INTO kullanicilar (kafe_id, ad, email, sifre_hash, rol) VALUES (?, ?, ?, ?, 'kafe')`,
+        [ins.lastID, ek.ad + ' Kasa', ek.email, hashSifre(ek.sifre)]
+      );
+    }
+  }
+
   // Tum kayitli kafelerde masa (en az 20) ve urun (bos ise 8 ornek urun) oldugunu garanti et
   const tumKafeler = await dbAll('SELECT id FROM kafeler ORDER BY id ASC');
   for (const kf of tumKafeler) {

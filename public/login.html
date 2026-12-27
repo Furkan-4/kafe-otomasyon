@@ -35,6 +35,16 @@
       margin-top: 18px; padding-top: 14px; border-top: 1px solid #e2e8f0;
       font-size: 12px; color: #64748b; line-height: 1.6;
     }
+    .quick-btns {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px;
+    }
+    .btn-quick {
+      padding: 10px 8px; font-size: 12.5px; font-weight: 700; border-radius: 9px;
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; cursor: pointer;
+    }
+    .btn-quick:hover { background: #e2e8f0; }
+    .btn-quick.admin { background: #1e293b; color: #fff; border-color: #1e293b; }
+    .btn-quick.admin:hover { background: #0f172a; }
   </style>
 </head>
 <body>
@@ -49,6 +59,10 @@
       <input type="password" id="sifre" required placeholder="Şifreniz" autocomplete="current-password" />
       <button type="submit" id="btnSubmit">Giriş Yap</button>
     </form>
+    <div class="quick-btns">
+      <button type="button" class="btn-quick" onclick="hizliGiris('demo@kafe.com', 'DemoKafe2026!mZ4')">☕ Demo Kafe Giriş</button>
+      <button type="button" class="btn-quick admin" onclick="hizliGiris('admin@sistem.com', 'KafeAdmin2026!xR9')">⚡ Süper Admin Giriş</button>
+    </div>
     <div class="info">
       <strong>Demo Kafe:</strong> demo@kafe.com / DemoKafe2026!mZ4<br>
       <strong>Süper Admin:</strong> admin@sistem.com / KafeAdmin2026!xR9
@@ -58,6 +72,12 @@
   <script>
     const errBox = document.getElementById('errBox');
     const btn = document.getElementById('btnSubmit');
+
+    function hizliGiris(email, sifre) {
+      document.getElementById('email').value = email;
+      document.getElementById('sifre').value = sifre;
+      document.getElementById('loginForm').requestSubmit();
+    }
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
