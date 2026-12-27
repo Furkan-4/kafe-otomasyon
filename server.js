@@ -146,12 +146,12 @@ async function initDb() {
   // Super Admin
   await dbRun(
     `INSERT OR IGNORE INTO kullanicilar (kafe_id, ad, email, sifre_hash, rol) VALUES (NULL, 'Süper Admin', 'admin@sistem.com', ?, 'superadmin')`,
-    [hashSifre('admin123')]
+    [hashSifre('KafeAdmin2026!xR9')]
   );
   // Demo Kafe kullanicisi
   await dbRun(
     `INSERT OR IGNORE INTO kullanicilar (kafe_id, ad, email, sifre_hash, rol) VALUES (?, 'Demo Kafe Kasa', 'demo@kafe.com', ?, 'kafe')`,
-    [demoKafe.id, hashSifre('kafe123')]
+    [demoKafe.id, hashSifre('DemoKafe2026!mZ4')]
   );
 
   // Masalari 20'ye tamamla
@@ -184,6 +184,10 @@ async function initDb() {
       );
     }
   }
+  
+  // Sifre guncelleme (guclu sifreler)
+  await dbRun(`UPDATE kullanicilar SET sifre_hash = ? WHERE email = 'admin@sistem.com'`, [hashSifre('KafeAdmin2026!xR9')]);
+  await dbRun(`UPDATE kullanicilar SET sifre_hash = ? WHERE email = 'demo@kafe.com'`, [hashSifre('DemoKafe2026!mZ4')]);
   console.log('SQLite veritabani hazir: 20 masa ve 8 gorselli urun yuklendi.');
 }
 
@@ -387,3 +391,4 @@ app.get('/api/admin/kafeler', adminAuth, async (req, res) => {
 
 app.use(express.static(path.join(__dirname, 'public')));
 app.listen(PORT, () => console.log(`Sunucu calisiyor -> http://localhost:${PORT}`));
+
